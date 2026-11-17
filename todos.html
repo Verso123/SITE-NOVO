@@ -942,9 +942,11 @@ tr.comentario td {
     🔤 A–Z
   </button>
 
-  <button onclick="ordenarPorNota()">
-    ⭐ Nota
-  </button>
+  <select onchange="ordenarPorNota(this.value);this.value=''">
+    <option value="">⭐ Nota</option>
+    <option value="maior">↓ Maior nota</option>
+    <option value="menor">↑ Menor nota</option>
+  </select>
 
   <button onclick="ordenarPlatinas()">
     🏆 Platina
@@ -2551,37 +2553,29 @@ window.ordenarAlfabetico =
 
 /* NOTA */
 
-window.ordenarPorNota =
-  () => {
+window.ordenarPorNota = ordem => {
+  if (!ordem) return;
 
-    reaplicar(
-
-      linhasVisiveis()
-        .sort(
-
-          (a, b) =>
-
-            (
-              parseFloat(
-                b.cells[5]
-                  .textContent
-              ) || 0
-            )
-
-            -
-
-            (
-              parseFloat(
-                a.cells[5]
-                  .textContent
-              ) || 0
-            )
-
-        )
-
-    );
-
+  const lerNota = linha => {
+    const texto = linha.cells[5]?.querySelector('.nota-num')?.textContent.trim() || '';
+    if (!texto || texto === '—') return null;
+    const numero = Number(texto.replace(',', '.'));
+    return Number.isFinite(numero) ? numero : null;
   };
+
+  reaplicar(
+    linhasVisiveis().sort((a, b) => {
+      const notaA = lerNota(a);
+      const notaB = lerNota(b);
+
+      // Jogos sem nota ficam no final em ambas as direções.
+      if (notaA === null) return notaB === null ? 0 : 1;
+      if (notaB === null) return -1;
+
+      return ordem === 'maior' ? notaB - notaA : notaA - notaB;
+    })
+  );
+};
 
 
 /* PLATINAS */
