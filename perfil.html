@@ -84,6 +84,7 @@ button{background:#7c6af7;color:#fff}
 </div>
 
 <script type="module">
+import {startSocialPresence} from "./social-presence.js";
 import {setAvatar} from "./ui-utils.js";
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import {getAuth,onAuthStateChanged,updateProfile} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
@@ -99,6 +100,8 @@ const app=initializeApp({
 });
 const auth=getAuth(app);
 const db=getFirestore(app);
+startSocialPresence(auth,db);
+
 
 const CLOUD_NAME='dbovdinlw';
 const UPLOAD_PRESET='jogos_preset';
