@@ -1,11 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Meus Jogos Zerados</title>
-
+<title>Comunidade</title>
 <style>
 * {
   box-sizing: border-box;
@@ -736,366 +734,80 @@ tr.comentario td {
   }
 }
 
+.pessoas{display:flex;gap:10px;flex-wrap:wrap;margin:20px 20px 0}
+.pessoa{display:flex;align-items:center;gap:9px;background:#151520;border:1px solid #2a2a3a;color:#ddd;border-radius:30px;padding:6px 16px 6px 6px;cursor:pointer;font-size:13px;font-weight:600}
+.pessoa.ativa{border-color:#7c6af7;background:#211d40}
+.pessoa .foto{width:32px;height:32px;border-radius:50%;background:#6657df;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.pessoa .foto img{width:100%;height:100%;object-fit:cover}
+.aviso{margin:30px 20px;text-align:center;color:#888}
+td img[hidden]{display:none}
+
 </style>
 </head>
-
 <body>
-
-<!-- MODAL ADICIONAR/EDITAR -->
-
-<div class="modal-bg" id="modal" style="display:none" onclick="fecharModalBg(event)">
-  <div class="modal">
-
-    <h2 id="modal-titulo">➕ Adicionar Jogo</h2>
-
-    <input type="hidden" id="doc-id">
-
-    <input type="hidden" id="f-rawg-id">
-    <input type="hidden" id="f-rawg-slug">
-    <input type="hidden" id="f-rawg-released">
-    <input type="hidden" id="f-rawg-platforms">
-
-    <div class="rawg-box">
-      <div class="rawg-head">
-        <strong>🎮 Buscar jogo automaticamente</strong>
-        <span style="font-size:11px;color:#4ade80;font-weight:700">● Biblioteca via servidor seguro</span>
-      </div>
-
-      <div class="rawg-search-row">
-        <input
-          type="text"
-          id="rawg-search"
-          placeholder="Digite o jogo, ex: Resident Evil 4"
-          autocomplete="off"
-        >
-        <button type="button" onclick="buscarRawg()">🔍 Buscar</button>
-      </div>
-
-      <span class="rawg-note">
-        Escolha um resultado para preencher nome, imagem e gênero automaticamente.
-      </span>
-
-      <div class="rawg-results" id="rawg-results"></div>
-      <div class="rawg-selected" id="rawg-selected"></div>
-    </div>
-
-    <div class="modal-grid">
-
-      <div class="full">
-        <label>Situação</label>
-        <select id="f-status">
-          <option value="zerado">✅ Já zerei</option>
-          <option value="zerando">▶ Zerando agora</option>
-          <option value="platinando">🏆 Platinando agora (já zerei)</option>
-        </select>
-      </div>
-
-      <div class="full">
-        <label>Nome do Jogo *</label>
-        <input type="text" id="f-nome" placeholder="ex: Elden Ring">
-      </div>
-
-      <div>
-        <label>Gênero</label>
-        <select id="f-genero">
-          <option value="">— Selecione —</option>
-          <option>AÇÃO</option>
-          <option>AÇÃO/ADVENTURE</option>
-          <option>ADVENTURE</option>
-          <option>AVENTURA</option>
-          <option>METROIDVANIA</option>
-          <option>MUNDO ABERTO</option>
-          <option>QUEBRA-CABEÇA</option>
-          <option>RPG</option>
-          <option>RPG/TURNO</option>
-          <option>SOULS LIKE</option>
-          <option>SURVIVAL</option>
-          <option>SURVIVAL HORROR</option>
-          <option>PESCA</option>
-          <option>PLATAFORMA</option>
-          <option>OUTRO</option>
-        </select>
-      </div>
-
-      <div>
-        <label>Plataforma</label>
-        <select id="f-plataforma">
-          <option value="">— Selecione —</option>
-          <option>PC</option>
-          <option>PlayStation</option>
-          <option>Xbox</option>
-          <option>Nintendo</option>
-        </select>
-      </div>
-
-      <div>
-        <label>Horas de Jogo</label>
-        <input type="text" id="f-horas" placeholder="ex: 35H">
-      </div>
-
-      <div>
-        <label>Nota (0–10)</label>
-        <input type="number" id="f-nota" min="0" max="10" step="0.5" placeholder="8.5">
-      </div>
-
-      <div>
-        <label>Data de Conclusão</label>
-        <input type="date" id="f-data">
-      </div>
-
-      <div>
-        <label>Platina?</label>
-        <select id="f-platina">
-          <option value="">Não</option>
-          <option value="🏆">Sim 🏆</option>
-        </select>
-      </div>
-
-      <div class="full">
-
-        <label>Capa do Jogo</label>
-
-        <div class="upload-area">
-
-          <input type="file" id="f-imagem" accept="image/*">
-
-          <div>🖼️</div>
-
-          <p>Clique ou arraste uma imagem</p>
-
-          <img id="preview-img" style="display:none">
-
-        </div>
-
-        <span class="url-toggle" onclick="toggleUrl()">
-          ↗ Usar URL
-        </span>
-
-        <div id="url-wrap" style="display:none;margin-top:6px">
-          <input
-            type="text"
-            id="f-img-url"
-            placeholder="https://..."
-          >
-        </div>
-
-      </div>
-
-      <div class="full">
-
-        <label>Comentário</label>
-
-        <textarea
-          id="f-review"
-          placeholder="Sua opinião sobre o jogo..."
-        ></textarea>
-
-      </div>
-
-    </div>
-
-    <div id="modal-status"></div>
-
-    <div class="modal-btns">
-
-      <button class="btn-ok" onclick="salvarJogo()">
-        💾 Salvar
-      </button>
-
-      <button class="btn-cancel" onclick="fecharModal()">
-        Cancelar
-      </button>
-
-    </div>
-
-  </div>
-</div>
-
 <header>
-
-  <h1>
-    🎮 Meus <span>Jogos</span>
-  </h1>
-
+  <h1>👥 <span>Comunidade</span></h1>
   <div class="header-right">
-
-    <a class="btn-header" href="comunidade.html">👥 Comunidade</a>
-
+    <a class="btn-header" href="todos.html">🎮 Meus Jogos</a>
     <a class="btn-header" href="inicio.html">← Voltar</a>
-
-    <div class="user-info">
-      Olá, <strong id="nome-usuario">...</strong>
-    </div>
-
-    <button class="btn-header btn-sair" onclick="sair()">
-      Sair
-    </button>
-
   </div>
-
 </header>
 
-<section class="zerando" hidden>
-  <h2>▶ Zerando agora</h2>
-  <div class="zerando-lista" id="zerando-lista"></div>
-</section>
+<div class="pessoas" id="pessoas"></div>
+<div class="aviso" id="aviso">Carregando...</div>
 
-<section class="zerando platinando" hidden>
-  <h2>🏆 Platinando agora</h2>
-  <div class="zerando-lista" id="platinando-lista"></div>
-</section>
+<div id="perfil" hidden>
+  <section class="zerando" id="sec-zerando"><h2>▶ Zerando agora</h2><div class="zerando-lista"></div></section>
+  <section class="zerando platinando" id="sec-platinando"><h2>🏆 Platinando agora</h2><div class="zerando-lista"></div></section>
 
-<div class="stats-wrap">
-
-  <div class="stat">
-    <div class="num" id="st-total">—</div>
-    <div class="lbl">Zerados</div>
+  <div class="stats-wrap">
+    <div class="stat"><div class="num" id="st-total"></div><div class="lbl">Zerados</div></div>
+    <div class="stat"><div class="num" id="st-nota"></div><div class="lbl">Nota Média</div></div>
+    <div class="stat"><div class="num" id="st-horas"></div><div class="lbl">Horas Totais</div></div>
+    <div class="stat"><div class="num" id="st-platinas"></div><div class="lbl">Platinas</div></div>
+    <div class="stat"><div class="num" id="st-nota10"></div><div class="lbl">Nota 10</div></div>
   </div>
 
-  <div class="stat">
-    <div class="num" id="st-nota">—</div>
-    <div class="lbl">Nota Média</div>
+  <div class="acoes">
+    <button data-ordem="az">🔤 A–Z</button>
+    <select class="ordem">
+      <option value="">⭐ Nota</option>
+      <option value="nota-maior">↓ Maior nota</option>
+      <option value="nota-menor">↑ Menor nota</option>
+    </select>
+    <button data-ordem="platina">🏆 Platina</button>
+    <select class="ordem">
+      <option value="">⏱ Horas</option>
+      <option value="horas-maior">↓ Maior</option>
+      <option value="horas-menor">↑ Menor</option>
+    </select>
+    <select class="ordem">
+      <option value="">📅 Data</option>
+      <option value="data-recente">↓ Recente</option>
+      <option value="data-antiga">↑ Antigo</option>
+    </select>
+    <select id="plat">
+      <option value="">🎮 Todas</option>
+      <option>PC</option>
+      <option>PlayStation</option>
+      <option>Xbox</option>
+      <option>Nintendo</option>
+    </select>
+    <input type="text" id="busca" placeholder="🔍 Buscar jogo...">
   </div>
 
-  <div class="stat">
-    <div class="num" id="st-horas">—</div>
-    <div class="lbl">Horas Totais</div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Capa</th><th>Jogo</th><th>Gênero</th><th>Plataforma</th><th>Horas</th><th>Nota</th><th>Data</th><th>Platina</th></tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
   </div>
-
-  <div class="stat">
-    <div class="num" id="st-platinas">—</div>
-    <div class="lbl">Platinas</div>
-  </div>
-
-  <div class="stat">
-    <div class="num" id="st-nota10">—</div>
-    <div class="lbl">Nota 10</div>
-  </div>
-
-</div>
-
-<div class="acoes">
-
-  <button class="btn-add" onclick="abrirModal()">
-    ➕ Adicionar Jogo
-  </button>
-
-  <button onclick="ordenarAlfabetico()">
-    🔤 A–Z
-  </button>
-
-  <select onchange="ordenarPorNota(this.value);this.value=''">
-    <option value="">⭐ Nota</option>
-    <option value="maior">↓ Maior nota</option>
-    <option value="menor">↑ Menor nota</option>
-  </select>
-
-  <button onclick="ordenarPlatinas()">
-    🏆 Platina
-  </button>
-
-  <select onchange="ordenarHoras(this.value);this.value=''">
-    <option value="">⏱ Horas</option>
-    <option value="maior">↓ Maior</option>
-    <option value="menor">↑ Menor</option>
-  </select>
-
-  <select onchange="ordenarData(this.value);this.value=''">
-    <option value="">📅 Data</option>
-    <option value="recente">↓ Recente</option>
-    <option value="antigo">↑ Antigo</option>
-  </select>
-
-  <select id="sel-plataforma" onchange="filtrarPlataforma(this.value)">
-    <option value="todas">🎮 Todas</option>
-    <option value="PC">PC</option>
-    <option value="PlayStation">PlayStation</option>
-    <option value="Xbox">Xbox</option>
-    <option value="Nintendo">Nintendo</option>
-  </select>
-
-  <input
-    type="text"
-    id="busca"
-    placeholder="🔍 Buscar jogo..."
-    oninput="filtrarBusca()"
-  >
-
-</div>
-
-<div class="table-wrap">
-
-  <table id="tabelaJogos">
-
-    <thead>
-
-      <tr>
-        <th>Capa</th>
-        <th>Jogo</th>
-        <th>Gênero</th>
-        <th>Plataforma</th>
-        <th>Horas</th>
-        <th>Nota</th>
-        <th>Data</th>
-        <th>Platina</th>
-        <th>Ações</th>
-      </tr>
-
-    </thead>
-
-    <tbody id="tbody">
-
-      <tr>
-        <td colspan="9">
-
-          <div class="estado">
-            <div class="spinner"></div>
-            Verificando login...
-          </div>
-
-        </td>
-      </tr>
-
-    </tbody>
-
-  </table>
-
-</div>
-
-
-<div class="rawg-attribution">
-  Dados e imagens de jogos fornecidos por
-  <a href="https://rawg.io/" target="_blank" rel="noopener">RAWG</a>.
 </div>
 
 <script type="module">
-
-import {
-  initializeApp
-} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-
-import {
-  getAuth,
-  onAuthStateChanged,
-  signOut
-} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-
-import {
-  getFirestore,
-  collection,
-  addDoc,
-  getDocs,
-  updateDoc,
-  deleteDoc,
-  doc,
-  query,
-  where
-} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-
-
-/* ============================================================
-   FIREBASE
-============================================================ */
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import {getFirestore,collection,getDocs,doc,getDoc} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 const firebaseConfig = {
 
@@ -1118,19 +830,13 @@ const firebaseConfig = {
 
 };
 
-
-const CLOUD_NAME = "dbovdinlw";
-const UPLOAD_PRESET = "jogos_preset";
-
-
 const app = initializeApp(firebaseConfig);
-
 const auth = getAuth(app);
-
 const db = getFirestore(app);
+const $ = id => document.getElementById(id);
 
-
-const SEM_CAPA = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='54' height='54'%3E%3Crect width='54' height='54' fill='%231a1a2e'/%3E%3C/svg%3E";
+// Tudo que vem de outras pessoas passa por aqui antes de ir para a tela.
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));
 
 // Pede uma versão pequena da capa (as originais são muito pesadas).
 function mini(url) {
@@ -1139,1934 +845,153 @@ function mini(url) {
     .replace(/^(https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/)(?=v\d)/, "$1w_200,c_limit,q_auto,f_auto/");
 }
 
-let usuarioAtual = null;
+let pessoas = [];
+let atual = null;
+let ordem = "recentes";
 
-let todosJogos = [];
-
-let plataformaAtiva = "todas";
-
-
-/* ============================================================
-   BIBLIOTECA RAWG
-============================================================ */
-// Endereço do Cloudflare Worker que faz a consulta à RAWG sem expor a chave.
-// Depois de publicar o Worker, troque apenas o endereço abaixo.
-const RAWG_PROXY_URL = "https://meus-jogos-api.luanfx18.workers.dev/";
-let rawgResultados = [];
-
-function escaparHtmlRawg(valor) {
-  return String(valor ?? "").replace(/[&<>"']/g, c => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#039;"
-  }[c]));
+function estrelas(nota) {
+  const n = Math.min(10, Math.max(0, numero(nota)));
+  const cheias = Math.floor(n / 2);
+  const meia = (n % 2) >= 1 ? 1 : 0;
+  return "★".repeat(cheias) + (meia ? "½" : "") + "☆".repeat(Math.max(0, 5 - cheias - meia));
 }
 
-function prepararRawgUI() {
-  const resultados = document.getElementById("rawg-results");
-  const selecionado = document.getElementById("rawg-selected");
-  const busca = document.getElementById("rawg-search");
-  if (resultados) resultados.innerHTML = "";
-  if (selecionado) {
-    selecionado.innerHTML = "";
-    selecionado.style.display = "none";
-  }
-  if (busca) busca.value = "";
-  rawgResultados = [];
-}
+const numero = v => parseFloat(String(v ?? "").replace(",", ".")) || 0;
+const temNota = j => j.nota !== null && j.nota !== undefined && j.nota !== "";
+const horas = j => {
+  const h = String(j.horas || "").toLowerCase();
+  const n = numero(h.replace(/[^0-9.,]/g, ""));
+  return h.includes("m") ? n / 60 : n;
+};
+const quando = j => String(j.data || "").split("/").reverse().join("");
+const plataforma = p => /^(ps ?[1-5]?|play ?[1-5]?|playstation ?[1-5]?)$/i.test(p || "") ? "PlayStation" : String(p || "");
+const badge = p => {
+  const c = {PC:"badge-PC", PlayStation:"badge-PS", Xbox:"badge-Xbox", Nintendo:"badge-Nintendo"}[p];
+  return p ? `<span class="badge ${c || ""}">${esc(p)}</span>` : "";
+};
+const capa = j => j.imagem ? `<img src="${esc(mini(j.imagem))}" alt="" loading="lazy">` : "";
 
-function mapearGeneroRawg(generos) {
-  const nomes = (generos || []).map(g =>
-    String(typeof g === "string" ? g : (g?.name || "")).toLowerCase()
-  );
-
-  if (nomes.includes("action") && nomes.includes("adventure")) return "AÇÃO/ADVENTURE";
-  if (nomes.includes("action")) return "AÇÃO";
-  if (nomes.includes("adventure")) return "AVENTURA";
-  if (nomes.includes("role-playing games (rpg)") || nomes.includes("rpg")) return "RPG";
-  if (nomes.includes("puzzle")) return "QUEBRA-CABEÇA";
-  if (nomes.includes("platformer") || nomes.includes("platform")) return "PLATAFORMA";
-
-  return nomes.length ? "OUTRO" : "";
-}
-
-function mapearPlataformasRawg(platforms) {
-  const saida = [];
-
-  (platforms || []).forEach(item => {
-    const bruto = typeof item === "string" ? item : (item?.platform?.name || item?.name || "");
-    const nome = String(bruto).toLowerCase();
-
-    if (nome === "pc" && !saida.includes("PC")) saida.push("PC");
-    if (nome.includes("playstation") && !saida.includes("PlayStation")) saida.push("PlayStation");
-
-    if (
-      (
-        nome.includes("xbox one") ||
-        nome.includes("xbox series") ||
-        nome.includes("xbox 360") ||
-        nome === "xbox"
-      ) &&
-      !saida.includes("Xbox")
-    ) {
-      saida.push("Xbox");
-    }
-  });
-
-  if ((platforms || []).some(item => {
-    const n = String(typeof item === "string" ? item : (item?.platform?.name || item?.name || "")).toLowerCase();
-    return /nintendo|wii|game ?boy|gamecube|^s?nes$/.test(n);
-  })) {
-    saida.push("Nintendo");
-  }
-
-  return saida;
-}
-
-function renderizarResultadosRawg(jogos) {
-  const box = document.getElementById("rawg-results");
-  if (!box) return;
-
-  if (!jogos.length) {
-    box.innerHTML = '<div class="rawg-empty">Nenhum jogo encontrado.</div>';
-    return;
-  }
-
-  box.innerHTML = jogos.map(jogo => {
-    const plataformas = mapearPlataformasRawg(jogo.plataformas || jogo.platforms);
-    const listaGeneros = jogo.generos || jogo.genres || [];
-    const generos = listaGeneros.map(g => typeof g === "string" ? g : g?.name).filter(Boolean).join(", ");
-    const dataLancamento = jogo.lancamento || jogo.released || "";
-    const lancamento = dataLancamento
-      ? new Date(dataLancamento + "T12:00:00").toLocaleDateString("pt-BR")
-      : "data não informada";
-
-    const imagem = jogo.imagem || jogo.background_image || "";
-    const nome = jogo.nome || jogo.name || "Jogo";
-    const imagemHtml = imagem
-      ? `<img src="${escaparHtmlRawg(imagem)}" alt="">`
-      : '<div style="width:96px;height:64px;border-radius:7px;background:#16162b;display:flex;align-items:center;justify-content:center;color:#777">🎮</div>';
-
-    return `
-      <div class="rawg-result" onclick="selecionarJogoRawg(${Number(jogo.id)})">
-        ${imagemHtml}
-        <div>
-          <div class="rawg-result-title">${escaparHtmlRawg(nome)}</div>
-          <div class="rawg-result-meta">
-            ${escaparHtmlRawg(generos || "Gênero não informado")}<br>
-            ${escaparHtmlRawg(plataformas.join(" • ") || "Plataforma não mapeada")} • ${escaparHtmlRawg(lancamento)}
-          </div>
-        </div>
-        <div class="rawg-result-select">›</div>
-      </div>
-    `;
-  }).join("");
-}
-
-window.buscarRawg = async function() {
-  const buscaInput = document.getElementById("rawg-search");
-  const resultados = document.getElementById("rawg-results");
-  const termo = (buscaInput?.value || document.getElementById("f-nome")?.value || "").trim();
-
-  if (termo.length < 2) {
-    resultados.innerHTML = '<div class="rawg-empty">Digite pelo menos 2 letras.</div>';
-    return;
-  }
-
-  resultados.innerHTML = '<div class="rawg-loading">Buscando jogos...</div>';
-
+onAuthStateChanged(auth, async user => {
+  if (!user) { location.href = "login.html"; return; }
   try {
-    const url = RAWG_PROXY_URL + "?search=" + encodeURIComponent(termo);
-
-    const resposta = await fetch(url, {
-      method: "GET",
-      headers: { "Accept": "application/json" }
+    const snap = await getDocs(collection(db, "jogos"));
+    const grupos = {};
+    snap.docs.forEach(d => {
+      const j = { id: d.id, ...d.data() };
+      if (!j.uid || j.uid === user.uid) return;
+      j.plataforma = plataforma(j.plataforma);
+      (grupos[j.uid] ||= []).push(j);
     });
-    const dados = await resposta.json().catch(() => ({}));
 
-    if (!resposta.ok) {
-      throw new Error(
-        dados?.error ||
-        dados?.detail ||
-        "A biblioteca de jogos não respondeu à pesquisa."
-      );
-    }
-
-    rawgResultados = Array.isArray(dados.resultados)
-      ? dados.resultados
-      : (Array.isArray(dados.results) ? dados.results : []);
-
-    renderizarResultadosRawg(rawgResultados);
-
-  } catch (e) {
-    console.error("RAWG:", e);
-    resultados.innerHTML =
-      `<div class="rawg-error">${escaparHtmlRawg(e.message || "Erro ao buscar jogos.")}</div>`;
-  }
-};
-
-window.selecionarJogoRawg = function(id) {
-  const jogo = rawgResultados.find(j => Number(j.id) === Number(id));
-  if (!jogo) return;
-
-  const plataformas = mapearPlataformasRawg(jogo.plataformas || jogo.platforms);
-  const genero = mapearGeneroRawg(jogo.generos || jogo.genres);
-  const imagem = jogo.imagem || jogo.background_image || "";
-  const nome = jogo.nome || jogo.name || "";
-  const lancamento = jogo.lancamento || jogo.released || "";
-
-  document.getElementById("f-rawg-id").value = jogo.id || "";
-  document.getElementById("f-rawg-slug").value = jogo.slug || "";
-  document.getElementById("f-rawg-released").value = lancamento;
-  document.getElementById("f-rawg-platforms").value = plataformas.join("|");
-
-  document.getElementById("f-nome").value = nome;
-
-  if (genero) {
-    document.getElementById("f-genero").value = genero;
-  }
-
-  const plataformaSelect = document.getElementById("f-plataforma");
-  if (plataformaSelect && plataformas.length === 1) {
-    plataformaSelect.value = plataformas[0];
-  } else if (plataformaSelect && plataformas.length > 1 && !plataformas.includes(plataformaSelect.value)) {
-    plataformaSelect.value = "";
-  }
-
-  if (imagem) {
-    document.getElementById("f-img-url").value = imagem;
-    document.getElementById("url-wrap").style.display = "block";
-
-    const preview = document.getElementById("preview-img");
-    preview.src = imagem;
-    preview.style.display = "block";
-  }
-
-  const info = document.getElementById("rawg-selected");
-  info.innerHTML =
-    `✅ <b>${escaparHtmlRawg(nome)}</b> selecionado.<br>` +
-    `Disponível em: ${escaparHtmlRawg(plataformas.join(" • ") || "não mapeado")}. ` +
-    `Escolha abaixo a plataforma em que você jogou.`;
-  info.style.display = "block";
-
-  document.getElementById("rawg-results").innerHTML = "";
-  document.getElementById("rawg-search").value = nome;
-
-  modalStatus("Dados do jogo preenchidos. Complete suas informações pessoais.", "ok");
-};
-
-document.getElementById("rawg-search")?.addEventListener("keydown", e => {
-  if (e.key === "Enter") {
-    e.preventDefault();
-    buscarRawg();
-  }
-});
-
-
-
-
-/* ============================================================
-   AUTH
-============================================================ */
-
-onAuthStateChanged(auth, user => {
-
-  if (!user) {
-
-    window.location.href = "login.html";
-
-    return;
-
-  }
-
-  usuarioAtual = user;
-
-  document.getElementById("nome-usuario").textContent =
-    user.displayName || user.email;
-
-  carregarJogos();
-
-});
-
-
-window.sair = async function() {
-
-  try {
-
-    await signOut(auth);
-
-    window.location.href = "login.html";
-
-  } catch (e) {
-
-    console.error(e);
-
-  }
-
-};
-
-
-/* ============================================================
-   CARREGAR JOGOS
-============================================================ */
-
-async function carregarJogos() {
-
-  try {
-
-    const q = query(
-
-      collection(db, "jogos"),
-
-      where("uid", "==", usuarioAtual.uid)
-
-    );
-
-
-    const snap = await getDocs(q);
-
-
-    todosJogos = snap.docs.map(d => ({
-
-      id: d.id,
-
-      ...d.data()
-
+    pessoas = await Promise.all(Object.entries(grupos).map(async ([uid, jogos]) => {
+      let p = {};
+      try {
+        const s = await getDoc(doc(db, "usuarios", uid));
+        if (s.exists()) p = s.data();
+      } catch (e) { console.warn(e); }
+      return { uid, jogos, nome: p.nome || "Jogador", foto: p.fotoURL || "" };
     }));
-
-    // Jogos antigos salvos como PS1, PS2, PS3... aparecem como PlayStation.
-    todosJogos.forEach(j => {
-      if (/^(ps ?[1-5]?|play ?[1-5]?|playstation ?[1-5]?)$/i.test(j.plataforma || "")) {
-        j.plataforma = "PlayStation";
-      }
-    });
-
-
-    todosJogos.sort(
-
-      (a, b) =>
-
-        (b.atualizadoEm || 0) -
-
-        (a.atualizadoEm || 0)
-
-    );
-
-
-    // Jogos antigos não têm "status", então contam como zerados.
-    const zerados = todosJogos.filter(j => j.status !== "zerando");
-
-    renderAndamento("zerando", "zerando-lista");
-
-    renderAndamento("platinando", "platinando-lista");
-
-    renderizar(zerados);
-
-    atualizarStats(zerados);
-
-    aplicarFiltros();
-
-
-  } catch (e) {
-
-    console.error(e);
-
-    document.getElementById("tbody").innerHTML =
-
-      `<tr>
-        <td colspan="9">
-          <div class="estado" style="color:#f87171">
-            Erro: ${e.message}
-          </div>
-        </td>
-      </tr>`;
-
-  }
-
-}
-
-
-/* ============================================================
-   ZERANDO AGORA
-============================================================ */
-
-function renderAndamento(status, listaId) {
-
-  const jogos = todosJogos.filter(j => j.status === status);
-
-  const platinando = status === "platinando";
-
-  const lista = document.getElementById(listaId);
-
-  // A área só aparece quando existe algum jogo marcado.
-  lista.closest("section").hidden = !jogos.length;
-
-  lista.innerHTML = jogos.map(j => `
-    <div class="zerando-card" data-id="${escaparHtmlRawg(j.id)}">
-      ${j.imagem ? `<img src="${escaparHtmlRawg(mini(j.imagem))}" alt="" loading="lazy">` : ""}
-      <div class="zerando-info">
-        <div class="zerando-nome">${escaparHtmlRawg(j.nome)}</div>
-        <div class="zerando-meta">
-          ${escaparHtmlRawg([j.plataforma, j.horas].filter(Boolean).join(" • "))}
-        </div>
-        <div class="row-btns">
-          <button class="btn-zerei">${platinando ? "🏆 Platinei!" : "✅ Zerei!"}</button>
-          <button class="btn-edit-row">✏️</button>
-          <button class="btn-del-row">🗑️</button>
-        </div>
-      </div>
-    </div>
-  `).join("");
-
-  lista.querySelectorAll(".zerando-card").forEach(card => {
-
-    const jogo = jogos.find(j => j.id === card.dataset.id);
-
-    card.querySelector(".btn-zerei").onclick = e => {
-      editarJogo(e, jogo.id);
-      document.getElementById("f-status").value = "zerado";
-      if (platinando) {
-        document.getElementById("f-platina").value = "🏆";
-        modalStatus("Parabéns pela platina! Clique em Salvar.", "ok");
-        return;
-      }
-      const hoje = new Date();
-      hoje.setMinutes(hoje.getMinutes() - hoje.getTimezoneOffset());
-      document.getElementById("f-data").value = hoje.toISOString().slice(0, 10);
-      modalStatus("Parabéns! Coloque a nota e as horas e clique em Salvar.", "ok");
-    };
-
-    card.querySelector(".btn-edit-row").onclick = e => editarJogo(e, jogo.id);
-
-    card.querySelector(".btn-del-row").onclick = e => deletarJogo(e, jogo.id, jogo.nome);
-
-  });
-
-}
-
-
-/* ============================================================
-   RENDERIZAR
-============================================================ */
-
-function renderizar(jogos) {
-
-  const tbody = document.getElementById("tbody");
-
-
-  if (!jogos.length) {
-
-    tbody.innerHTML = `
-
-      <tr>
-
-        <td colspan="9">
-
-          <div class="estado">
-
-            Nenhum jogo ainda.
-
-            <br><br>
-
-            <button
-              onclick="abrirModal()"
-              style="
-                background:#7c6af7;
-                color:white;
-                border:none;
-                padding:10px 20px;
-                border-radius:8px;
-                cursor:pointer;
-                font-size:14px;
-              "
-            >
-              ➕ Adicionar primeiro jogo
-            </button>
-
-          </div>
-
-        </td>
-
-      </tr>
-
-    `;
-
-    return;
-
-  }
-
-
-  tbody.innerHTML = jogos.map(j => {
-
-    const notaRaw =
-      j.nota !== null &&
-      j.nota !== undefined
-        ? j.nota
-        : null;
-
-
-    const nota =
-      notaRaw !== null
-        ? (
-            parseFloat(
-              String(notaRaw).replace(",", ".")
-            ) || 0
-          )
-        : null;
-
-
-    const classe =
-      nota >= 10
-        ? "jogo-row nota10"
-        : "jogo-row";
-
-
-    const badge =
-      badgePlataforma(j.plataforma || "");
-
-
-    const imgSrc =
-      mini(j.imagem) || SEM_CAPA;
-
-
-    const estrelas =
-      nota !== null
-        ? renderEstrelas(nota)
-        : "";
-
-
-    const nomeSeguro =
-      String(j.nome || "")
-        .replace(/\\/g, "\\\\")
-        .replace(/'/g, "\\'")
-        .replace(/"/g, "&quot;");
-
-
-    return `
-
-      <tr
-        class="${classe}"
-        onclick="toggleComentario(event, this, '${j.id}')"
-      >
-
-        <td>
-
-          <img
-            src="${imgSrc}"
-            onerror="this.onerror=null;this.src='${SEM_CAPA.replace(/'/g, "%27")}'"
-            loading="lazy"
-          >
-
-        </td>
-
-
-        <td style="text-align:left;font-weight:600">
-
-          ${j.nome || ""}
-
-        </td>
-
-
-        <td>
-          ${j.genero || ""}
-        </td>
-
-
-        <td>
-          ${badge}
-        </td>
-
-
-        <td>
-          ${j.horas || "—"}
-        </td>
-
-
-        <td>
-
-          <div class="nota-wrap">
-
-            <span class="estrelas">
-              ${estrelas}
-            </span>
-
-            <span class="nota-num">
-              ${nota !== null ? nota : "—"}
-            </span>
-
-          </div>
-
-        </td>
-
-
-        <td>
-          ${j.data || "—"}
-        </td>
-
-
-        <td>
-          ${j.platina || ""}
-        </td>
-
-
-        <td>
-
-          <div class="row-btns">
-
-            <button
-              class="btn-edit-row"
-              onclick="editarJogo(event,'${j.id}')"
-            >
-              ✏️
-            </button>
-
-
-            <button
-              class="btn-del-row"
-              onclick="deletarJogo(event,'${j.id}','${nomeSeguro}')"
-            >
-              🗑️
-            </button>
-
-          </div>
-
-        </td>
-
-      </tr>
-
-    `;
-
-  }).join("");
-
-
-  window._reviews = {};
-
-
-  jogos.forEach(j => {
-
-    window._reviews[j.id] =
-      j.review || "Sem comentário cadastrado.";
-
-  });
-
-}
-
-
-/* ============================================================
-   ESTRELAS
-============================================================ */
-
-function renderEstrelas(nota) {
-
-  const n =
-    Math.min(
-      10,
-      Math.max(
-        0,
-        parseFloat(
-          String(nota).replace(",", ".")
-        ) || 0
-      )
-    );
-
-
-  const c = Math.floor(n / 2);
-
-  const m = (n % 2) >= 1 ? 1 : 0;
-
-  const v = 5 - c - m;
-
-
-  return (
-
-    "★".repeat(c) +
-
-    (m ? "½" : "") +
-
-    "☆".repeat(Math.max(0, v))
-
-  );
-
-}
-
-
-/* ============================================================
-   BADGE PLATAFORMA
-============================================================ */
-
-function badgePlataforma(p) {
-
-  if (p.includes("PC")) {
-
-    return `
-      <span class="badge badge-PC">
-        ${p}
-      </span>
-    `;
-
-  }
-
-
-  if (p.includes("PlayStation")) {
-
-    return `
-      <span class="badge badge-PS">
-        ${p}
-      </span>
-    `;
-
-  }
-
-
-  if (p.includes("Nintendo")) {
-
-    return `
-      <span class="badge badge-Nintendo">
-        ${p}
-      </span>
-    `;
-
-  }
-
-
-  if (p.includes("Xbox")) {
-
-    return `
-      <span class="badge badge-Xbox">
-        ${p}
-      </span>
-    `;
-
-  }
-
-
-  return `
-    <span
-      class="badge"
-      style="background:#2a2a2a;color:#aaa"
-    >
-      ${p}
-    </span>
-  `;
-
-}
-
-
-/* ============================================================
-   ESTATÍSTICAS
-============================================================ */
-
-function atualizarStats(jogos) {
-
-  document.getElementById("st-total").textContent =
-    jogos.length;
-
-
-  const comNota =
-    jogos.filter(
-      j =>
-        j.nota !== null &&
-        j.nota !== undefined
-    );
-
-
-  document.getElementById("st-nota").textContent =
-
-    comNota.length
-
-      ? (
-
-          comNota.reduce(
-
-            (s, j) =>
-
-              s +
-              (
-                parseFloat(
-                  String(j.nota)
-                    .replace(",", ".")
-                ) || 0
-              ),
-
-            0
-
-          ) / comNota.length
-
-        ).toFixed(1)
-
-      : "—";
-
-
-  const totalH = jogos.reduce(
-
-    (s, j) => {
-
-      const h =
-        (j.horas || "").toLowerCase();
-
-
-      const n =
-        parseFloat(
-          h
-            .replace(/[^0-9.,]/g, "")
-            .replace(",", ".")
-        ) || 0;
-
-
-      return s + (
-        h.includes("m")
-          ? n / 60
-          : n
-      );
-
-    },
-
-    0
-
-  );
-
-
-  document.getElementById("st-horas").textContent =
-    Math.round(totalH) + "h";
-
-
-  document.getElementById("st-platinas").textContent =
-
-    jogos.filter(
-      j => j.platina
-    ).length;
-
-
-  document.getElementById("st-nota10").textContent =
-
-    jogos.filter(
-
-      j =>
-        parseFloat(
-          String(j.nota).replace(",", ".")
-        ) >= 10
-
-    ).length;
-
-}
-
-
-/* ============================================================
-   COMENTÁRIO
-============================================================ */
-
-window.toggleComentario = function(e, tr, id) {
-
-  if (
-    e.target.closest(".row-btns")
-  ) {
-
-    return;
-
-  }
-
-
-  const next =
-    tr.nextElementSibling;
-
-
-  if (
-    next &&
-    next.classList.contains("comentario")
-  ) {
-
-    next.remove();
-
-    return;
-
-  }
-
-
-  document
-    .querySelectorAll("tr.comentario")
-    .forEach(c => c.remove());
-
-
-  const row =
-    document.createElement("tr");
-
-
-  row.className =
-    "comentario";
-
-
-  const td =
-    document.createElement("td");
-
-
-  td.colSpan = 9;
-
-
-  td.textContent =
-    (window._reviews || {})[id] ||
-    "Sem comentário cadastrado.";
-
-
-  row.appendChild(td);
-
-
-  tr.parentNode.insertBefore(
-    row,
-    tr.nextSibling
-  );
-
-};
-
-
-/* ============================================================
-   MODAL
-============================================================ */
-
-window.abrirModal = function() {
-
-  limparModal();
-
-
-  document.getElementById(
-    "modal-titulo"
-  ).textContent =
-    "➕ Adicionar Jogo";
-
-
-  document.getElementById(
-    "modal"
-  ).style.display = "flex";
-
-  prepararRawgUI();
-
-};
-
-
-window.fecharModal = function() {
-
-  document.getElementById(
-    "modal"
-  ).style.display = "none";
-
-};
-
-
-window.fecharModalBg = function(e) {
-
-  if (
-    e.target ===
-    document.getElementById("modal")
-  ) {
-
-    fecharModal();
-
-  }
-
-};
-
-
-window.toggleUrl = function() {
-
-  const w =
-    document.getElementById("url-wrap");
-
-
-  w.style.display =
-    w.style.display === "none"
-      ? "block"
-      : "none";
-
-};
-
-
-document
-  .getElementById("f-imagem")
-  .addEventListener(
-    "change",
-    function() {
-
-      const f =
-        this.files[0];
-
-
-      if (!f) {
-        return;
-      }
-
-
-      const r =
-        new FileReader();
-
-
-      r.onload = e => {
-
-        const img =
-          document.getElementById(
-            "preview-img"
-          );
-
-
-        img.src =
-          e.target.result;
-
-
-        img.style.display =
-          "block";
-
+    pessoas.sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
+
+    $("aviso").textContent = pessoas.length
+      ? "Clique em uma pessoa para ver os jogos dela."
+      : "Ninguém mais cadastrou jogos ainda.";
+
+    pessoas.forEach(p => {
+      const b = document.createElement("button");
+      b.className = "pessoa";
+      b.innerHTML = `<span class="foto">${p.foto ? `<img src="${esc(p.foto)}" alt="">` : esc(p.nome[0].toUpperCase())}</span>${esc(p.nome)}`;
+      b.onclick = () => {
+        document.querySelectorAll(".pessoa").forEach(x => x.classList.toggle("ativa", x === b));
+        atual = p;
+        $("aviso").hidden = true;
+        $("perfil").hidden = false;
+        ordem = "recentes";
+        $("plat").value = "";
+        $("busca").value = "";
+        mostrar();
       };
-
-
-      r.readAsDataURL(f);
-
-    }
-  );
-
-
-/* ============================================================
-   SALVAR JOGO
-============================================================ */
-
-window.salvarJogo = async function() {
-
-  const nome =
-    document
-      .getElementById("f-nome")
-      .value
-      .trim();
-
-
-  if (!nome) {
-
-    modalStatus(
-      "Nome é obrigatório.",
-      "err"
-    );
-
-    return;
-
-  }
-
-
-  const btnOk =
-    document.querySelector(".btn-ok");
-
-
-  btnOk.disabled = true;
-
-  btnOk.textContent =
-    "Salvando...";
-
-
-  try {
-
-    let imgUrl =
-      document
-        .getElementById("f-img-url")
-        .value
-        .trim();
-
-
-    const fileInput =
-      document.getElementById("f-imagem");
-
-
-    if (fileInput.files[0]) {
-
-      modalStatus(
-        "Enviando imagem...",
-        "ok"
-      );
-
-
-      const fd =
-        new FormData();
-
-
-      fd.append(
-        "file",
-        fileInput.files[0]
-      );
-
-
-      fd.append(
-        "upload_preset",
-        UPLOAD_PRESET
-      );
-
-
-      const r = await fetch(
-
-        `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`,
-
-        {
-          method: "POST",
-          body: fd
-        }
-
-      );
-
-
-      const data =
-        await r.json();
-
-
-      if (!r.ok) {
-
-        throw new Error(
-          data.error?.message ||
-          "Erro ao enviar imagem."
-        );
-
-      }
-
-
-      imgUrl =
-        data.secure_url ||
-        imgUrl;
-
-    }
-
-
-    const notaInput =
-      document
-        .getElementById("f-nota")
-        .value;
-
-
-    const jogo = {
-
-      uid:
-        usuarioAtual.uid,
-
-      status:
-        document.getElementById("f-status").value,
-
-      nome,
-
-      rawgId:
-        document.getElementById("f-rawg-id").value || null,
-
-      rawgSlug:
-        document.getElementById("f-rawg-slug").value || "",
-
-      rawgReleased:
-        document.getElementById("f-rawg-released").value || "",
-
-      rawgPlatforms:
-        (document.getElementById("f-rawg-platforms").value || "")
-          .split("|")
-          .filter(Boolean),
-
-      genero:
-        document
-          .getElementById("f-genero")
-          .value,
-
-      plataforma:
-        document
-          .getElementById("f-plataforma")
-          .value,
-
-      horas:
-        document
-          .getElementById("f-horas")
-          .value
-          .trim(),
-
-      nota:
-        notaInput
-          ? parseFloat(notaInput)
-          : null,
-
-      data:
-        document
-          .getElementById("f-data")
-          .value
-          ? formatarDataBR(
-              document
-                .getElementById("f-data")
-                .value
-            )
-          : "",
-
-      platina:
-        document
-          .getElementById("f-platina")
-          .value,
-
-      imagem:
-        imgUrl,
-
-      review:
-        document
-          .getElementById("f-review")
-          .value
-          .trim(),
-
-      atualizadoEm:
-        Date.now()
-
-    };
-
-
-    const docId =
-      document
-        .getElementById("doc-id")
-        .value;
-
-
-    if (docId) {
-
-      await updateDoc(
-
-        doc(
-          db,
-          "jogos",
-          docId
-        ),
-
-        jogo
-
-      );
-
-    } else {
-
-      await addDoc(
-
-        collection(
-          db,
-          "jogos"
-        ),
-
-        jogo
-
-      );
-
-    }
-
-
-    fecharModal();
-
-    await carregarJogos();
-
-
+      $("pessoas").appendChild(b);
+    });
   } catch (e) {
-
     console.error(e);
+    $("aviso").textContent = e.code === "permission-denied"
+      ? "Sem permissão para ver as outras listas. Falta ajustar as regras do Firestore."
+      : "Erro ao carregar: " + e.message;
+  }
+});
 
-    modalStatus(
-      "Erro: " + e.message,
-      "err"
-    );
-
-
-  } finally {
-
-    btnOk.disabled = false;
-
-    btnOk.textContent =
-      "💾 Salvar";
-
+function mostrar() {
+  for (const status of ["zerando", "platinando"]) {
+    const sec = $("sec-" + status);
+    const lista = atual.jogos.filter(j => j.status === status);
+    sec.hidden = !lista.length;
+    sec.querySelector(".zerando-lista").innerHTML = lista.map(j => `
+      <div class="zerando-card">${capa(j)}
+        <div class="zerando-info">
+          <div class="zerando-nome">${esc(j.nome)}</div>
+          <div class="zerando-meta">${esc([j.plataforma, j.horas].filter(Boolean).join(" • "))}</div>
+        </div>
+      </div>`).join("");
   }
 
+  const zerados = atual.jogos.filter(j => j.status !== "zerando");
+  const notas = zerados.filter(temNota);
+  $("st-total").textContent = zerados.length;
+  $("st-nota").textContent = notas.length ? (notas.reduce((s, j) => s + numero(j.nota), 0) / notas.length).toFixed(1) : "—";
+  $("st-horas").textContent = Math.round(zerados.reduce((s, j) => s + horas(j), 0)) + "h";
+  $("st-platinas").textContent = zerados.filter(j => j.platina).length;
+  $("st-nota10").textContent = zerados.filter(j => numero(j.nota) >= 10).length;
+
+  const busca = $("busca").value.toLowerCase();
+  const plat = $("plat").value;
+  const porNota = dir => (a, b) => (temNota(b) - temNota(a)) || dir * (numero(a.nota) - numero(b.nota));
+  const ordens = {
+    "recentes": (a, b) => (b.atualizadoEm || 0) - (a.atualizadoEm || 0),
+    "az": (a, b) => String(a.nome).localeCompare(String(b.nome), "pt-BR"),
+    "nota-maior": porNota(-1),
+    "nota-menor": porNota(1),
+    "platina": (a, b) => !!b.platina - !!a.platina,
+    "horas-maior": (a, b) => horas(b) - horas(a),
+    "horas-menor": (a, b) => horas(a) - horas(b),
+    "data-recente": (a, b) => quando(b).localeCompare(quando(a)),
+    "data-antiga": (a, b) => quando(a).localeCompare(quando(b))
+  };
+  const lista = zerados
+    .filter(j => (!plat || j.plataforma === plat) && String(j.nome || "").toLowerCase().includes(busca))
+    .sort(ordens[ordem]);
+
+  $("tbody").innerHTML = lista.length ? lista.map(j => `
+    <tr class="jogo-row">
+      <td>${capa(j)}</td>
+      <td style="text-align:left;font-weight:600">${esc(j.nome)}</td>
+      <td>${esc(j.genero)}</td>
+      <td>${badge(j.plataforma)}</td>
+      <td>${esc(j.horas || "—")}</td>
+      <td><div class="nota-wrap"><span class="estrelas">${temNota(j) ? estrelas(j.nota) : ""}</span><span class="nota-num">${temNota(j) ? esc(j.nota) : "—"}</span></div></td>
+      <td>${esc(j.data || "—")}</td>
+      <td>${esc(j.platina)}</td>
+    </tr>
+    <tr class="comentario" hidden><td colspan="8">${esc(j.review || "Sem comentário cadastrado.")}</td></tr>`).join("")
+    : '<tr><td colspan="8"><div class="estado">Nenhum jogo encontrado.</div></td></tr>';
+}
+
+$("tbody").onclick = e => {
+  const linha = e.target.closest("tr.jogo-row");
+  if (linha) linha.nextElementSibling.hidden = !linha.nextElementSibling.hidden;
 };
-
-
-/* ============================================================
-   EDITAR
-============================================================ */
-
-window.editarJogo = function(e, id) {
-
-  e.stopPropagation();
-
-
-  const j =
-    todosJogos.find(
-      x => x.id === id
-    );
-
-
-  if (!j) {
-    return;
-  }
-
-
-  document.getElementById(
-    "doc-id"
-  ).value = id;
-
-
-  document.getElementById(
-    "f-nome"
-  ).value =
-    j.nome || "";
-
-  document.getElementById("f-status").value = j.status || "zerado";
-
-  // Limpa dados que sobraram de uma edição anterior.
-  document.getElementById("f-imagem").value = "";
-  document.getElementById("modal-status").style.display = "none";
-
-  document.getElementById("f-rawg-id").value = j.rawgId || "";
-  document.getElementById("f-rawg-slug").value = j.rawgSlug || "";
-  document.getElementById("f-rawg-released").value = j.rawgReleased || "";
-  document.getElementById("f-rawg-platforms").value =
-    Array.isArray(j.rawgPlatforms) ? j.rawgPlatforms.join("|") : "";
-
-  prepararRawgUI();
-
-  if (j.rawgId) {
-    const rawgSelecionado = document.getElementById("rawg-selected");
-    rawgSelecionado.innerHTML =
-      `🎮 Jogo vinculado à biblioteca RAWG (ID ${escaparHtmlRawg(j.rawgId)}).`;
-    rawgSelecionado.style.display = "block";
-  }
-
-
-  document.getElementById(
-    "f-genero"
-  ).value =
-    j.genero || "";
-
-
-  document.getElementById(
-    "f-plataforma"
-  ).value =
-    j.plataforma || "";
-
-
-  document.getElementById(
-    "f-horas"
-  ).value =
-    j.horas || "";
-
-
-  document.getElementById(
-    "f-nota"
-  ).value =
-    j.nota ?? "";
-
-
-  document.getElementById(
-    "f-data"
-  ).value =
-    dataParaInput(
-      j.data || ""
-    );
-
-
-  document.getElementById(
-    "f-platina"
-  ).value =
-    j.platina || "";
-
-
-  document.getElementById(
-    "f-img-url"
-  ).value =
-    j.imagem || "";
-
-
-  document.getElementById(
-    "url-wrap"
-  ).style.display =
-    "block";
-
-
-  document.getElementById(
-    "f-review"
-  ).value =
-    j.review || "";
-
-
-  const preview =
-    document.getElementById(
-      "preview-img"
-    );
-
-
-  if (j.imagem) {
-
-    preview.src =
-      j.imagem;
-
-    preview.style.display =
-      "block";
-
-  } else {
-
-    preview.style.display =
-      "none";
-
-  }
-
-
-  document.getElementById(
-    "modal-titulo"
-  ).textContent =
-    "✏️ Editar Jogo";
-
-
-  document.getElementById(
-    "modal"
-  ).style.display =
-    "flex";
-
-};
-
-
-/* ============================================================
-   DELETAR
-============================================================ */
-
-window.deletarJogo = async function(
-  e,
-  id,
-  nome
-) {
-
-  e.stopPropagation();
-
-
-  if (
-    !confirm(
-      `Deletar "${nome}"?`
-    )
-  ) {
-
-    return;
-
-  }
-
-
-  try {
-
-    await deleteDoc(
-      doc(
-        db,
-        "jogos",
-        id
-      )
-    );
-
-
-    await carregarJogos();
-
-
-  } catch (error) {
-
-    alert(
-      "Erro ao deletar jogo: " +
-      error.message
-    );
-
-  }
-
-};
-
-
-/* ============================================================
-   ORDENAÇÃO
-============================================================ */
-
-function linhasVisiveis() {
-
-  return Array.from(
-    document.getElementById(
-      "tbody"
-    ).rows
-  )
-  .filter(
-    r =>
-      !r.classList.contains(
-        "comentario"
-      ) &&
-      r.style.display !== "none"
-  );
-
-}
-
-
-function reaplicar(rows) {
-
-  const tbody =
-    document.getElementById(
-      "tbody"
-    );
-
-
-  document
-    .querySelectorAll(
-      "tr.comentario"
-    )
-    .forEach(
-      c => c.remove()
-    );
-
-
-  rows.forEach(
-    r =>
-      tbody.appendChild(r)
-  );
-
-
-  aplicarFiltros();
-
-}
-
-
-function aplicarFiltros() {
-
-  const plat =
-    plataformaAtiva;
-
-
-  const busca =
-    (
-      document.getElementById(
-        "busca"
-      ).value || ""
-    ).toLowerCase();
-
-
-  Array.from(
-    document.getElementById(
-      "tbody"
-    ).rows
-  )
-  .filter(
-    r =>
-      !r.classList.contains(
-        "comentario"
-      )
-  )
-  .forEach(r => {
-
-    const platOk =
-      plat === "todas" ||
-      (
-        r.cells[3] &&
-        r.cells[3]
-          .textContent
-          .includes(plat)
-      );
-
-
-    const nomeOk =
-      !busca ||
-      (
-        r.cells[1] &&
-        r.cells[1]
-          .textContent
-          .toLowerCase()
-          .includes(busca)
-      );
-
-
-    r.style.display =
-      platOk && nomeOk
-        ? ""
-        : "none";
-
-  });
-
-}
-
-
-/* A-Z */
-
-window.ordenarAlfabetico =
-  () => {
-
-    reaplicar(
-
-      linhasVisiveis()
-        .sort(
-          (a, b) =>
-            a.cells[1]
-              .textContent
-              .localeCompare(
-                b.cells[1]
-                  .textContent,
-                "pt-BR"
-              )
-        )
-
-    );
-
-  };
-
-
-/* NOTA */
-
-window.ordenarPorNota = ordem => {
-  if (!ordem) return;
-
-  const lerNota = linha => {
-    const texto = linha.cells[5]?.querySelector('.nota-num')?.textContent.trim() || '';
-    if (!texto || texto === '—') return null;
-    const numero = Number(texto.replace(',', '.'));
-    return Number.isFinite(numero) ? numero : null;
-  };
-
-  reaplicar(
-    linhasVisiveis().sort((a, b) => {
-      const notaA = lerNota(a);
-      const notaB = lerNota(b);
-
-      // Jogos sem nota ficam no final em ambas as direções.
-      if (notaA === null) return notaB === null ? 0 : 1;
-      if (notaB === null) return -1;
-
-      return ordem === 'maior' ? notaB - notaA : notaA - notaB;
-    })
-  );
-};
-
-
-/* PLATINAS */
-
-window.ordenarPlatinas =
-  () => {
-
-    reaplicar(
-
-      linhasVisiveis()
-        .sort(
-
-          (a, b) =>
-
-            (
-              b.cells[7]
-                .textContent
-                .includes("🏆")
-                ? 1
-                : 0
-            )
-
-            -
-
-            (
-              a.cells[7]
-                .textContent
-                .includes("🏆")
-                ? 1
-                : 0
-            )
-
-        )
-
-    );
-
-  };
-
-
-/* HORAS */
-
-window.ordenarHoras =
-  ordem => {
-
-    reaplicar(
-
-      linhasVisiveis()
-        .sort(
-
-          (a, b) => {
-
-            const ph =
-              v => {
-
-                const texto =
-                  v.toLowerCase();
-
-
-                const n =
-                  parseFloat(
-                    texto
-                      .replace(
-                        /[^0-9.,]/g,
-                        ""
-                      )
-                      .replace(
-                        ",",
-                        "."
-                      )
-                  ) || 0;
-
-
-                return texto.includes("m")
-                  ? n / 60
-                  : n;
-
-              };
-
-
-            return ordem === "maior"
-
-              ? ph(
-                  b.cells[4]
-                    .textContent
-                )
-                -
-                ph(
-                  a.cells[4]
-                    .textContent
-                )
-
-              : ph(
-                  a.cells[4]
-                    .textContent
-                )
-                -
-                ph(
-                  b.cells[4]
-                    .textContent
-                );
-
-          }
-
-        )
-
-    );
-
-  };
-
-
-/* DATA */
-
-window.ordenarData =
-  ordem => {
-
-    reaplicar(
-
-      linhasVisiveis()
-        .sort(
-
-          (a, b) => {
-
-            const pd =
-              v => {
-
-                const p =
-                  v.split("/");
-
-
-                return p.length === 3
-
-                  ? new Date(
-                      p[2],
-                      p[1] - 1,
-                      p[0]
-                    )
-
-                  : new Date(0);
-
-              };
-
-
-            return ordem === "recente"
-
-              ? pd(
-                  b.cells[6]
-                    .textContent
-                )
-                -
-                pd(
-                  a.cells[6]
-                    .textContent
-                )
-
-              : pd(
-                  a.cells[6]
-                    .textContent
-                )
-                -
-                pd(
-                  b.cells[6]
-                    .textContent
-                );
-
-          }
-
-        )
-
-    );
-
-  };
-
-
-/* FILTRO PLATAFORMA */
-
-window.filtrarPlataforma =
-  p => {
-
-    plataformaAtiva =
-      p;
-
-    aplicarFiltros();
-
-  };
-
-
-/* BUSCA */
-
-window.filtrarBusca =
-  () => {
-
-    aplicarFiltros();
-
-  };
-
-
-/* ============================================================
-   HELPERS
-============================================================ */
-
-function formatarDataBR(iso) {
-
-  const [
-    y,
-    m,
-    d
-  ] =
-    iso.split("-");
-
-
-  return `${d}/${m}/${y}`;
-
-}
-
-
-function dataParaInput(br) {
-
-  const p =
-    br.split("/");
-
-
-  if (
-    p.length !== 3
-  ) {
-
-    return "";
-
-  }
-
-
-  return `${p[2]}-${p[1].padStart(2, "0")}-${p[0].padStart(2, "0")}`;
-
-}
-
-
-function modalStatus(
-  msg,
-  tipo
-) {
-
-  const el =
-    document.getElementById(
-      "modal-status"
-    );
-
-
-  el.textContent =
-    msg;
-
-
-  el.className =
-    tipo;
-
-
-  el.style.display =
-    "block";
-
-}
-
-
-function limparModal() {
-
-  [
-    "doc-id",
-    "f-rawg-id",
-    "f-rawg-slug",
-    "f-rawg-released",
-    "f-rawg-platforms",
-    "f-nome",
-    "f-horas",
-    "f-nota",
-    "f-data",
-    "f-img-url",
-    "f-review"
-  ]
-  .forEach(
-
-    id => {
-
-      document.getElementById(
-        id
-      ).value = "";
-
-    }
-
-  );
-
-
-  document.getElementById("f-status").value = "zerado";
-
-  document.getElementById(
-    "f-genero"
-  ).value = "";
-
-
-  document.getElementById(
-    "f-plataforma"
-  ).value = "";
-
-
-  document.getElementById(
-    "f-platina"
-  ).value = "";
-
-
-  document.getElementById(
-    "f-imagem"
-  ).value = "";
-
-
-  document.getElementById(
-    "preview-img"
-  ).style.display =
-    "none";
-
-
-  document.getElementById(
-    "url-wrap"
-  ).style.display =
-    "none";
-
-
-  document.getElementById(
-    "modal-status"
-  ).style.display =
-    "none";
-
-  const rawgResults = document.getElementById("rawg-results");
-  if (rawgResults) rawgResults.innerHTML = "";
-
-  const rawgSelected = document.getElementById("rawg-selected");
-  if (rawgSelected) {
-    rawgSelected.innerHTML = "";
-    rawgSelected.style.display = "none";
-  }
-
-  const rawgSearch = document.getElementById("rawg-search");
-  if (rawgSearch) rawgSearch.value = "";
-
-}
-
+document.querySelectorAll("[data-ordem]").forEach(b => b.onclick = () => {
+  ordem = b.dataset.ordem;
+  mostrar();
+});
+document.querySelectorAll("select.ordem").forEach(s => s.onchange = () => {
+  if (!s.value) return;
+  ordem = s.value;
+  s.value = "";
+  mostrar();
+});
+$("plat").onchange = mostrar;
+$("busca").oninput = mostrar;
 </script>
-
 </body>
 </html>
