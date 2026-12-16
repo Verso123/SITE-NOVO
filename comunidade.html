@@ -749,6 +749,7 @@ td img[hidden]{display:none}
   <h1>👥 <span>Comunidade</span></h1>
   <div class="header-right">
     <a class="btn-header" href="todos.html">🎮 Meus Jogos</a>
+    <a class="btn-header" href="voz.html">🎧 Voz e Chat</a>
     <a class="btn-header" href="inicio.html">← Voltar</a>
   </div>
 </header>
@@ -805,6 +806,7 @@ td img[hidden]{display:none}
 </div>
 
 <script type="module">
+import {imageURL, hours} from "./ui-utils.js";
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import {getFirestore,collection,getDocs,doc,getDoc} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
@@ -858,24 +860,20 @@ function estrelas(nota) {
 
 const numero = v => parseFloat(String(v ?? "").replace(",", ".")) || 0;
 const temNota = j => j.nota !== null && j.nota !== undefined && j.nota !== "";
-const horas = j => {
-  const h = String(j.horas || "").toLowerCase();
-  const n = numero(h.replace(/[^0-9.,]/g, ""));
-  return h.includes("m") ? n / 60 : n;
-};
+const horas = j => hours(j.horas);
 const quando = j => String(j.data || "").split("/").reverse().join("");
 const plataforma = p => /^(ps ?[1-5]?|play ?[1-5]?|playstation ?[1-5]?)$/i.test(p || "") ? "PlayStation" : String(p || "");
 const badge = p => {
   const c = {PC:"badge-PC", PlayStation:"badge-PS", Xbox:"badge-Xbox", Nintendo:"badge-Nintendo"}[p];
   return p ? `<span class="badge ${c || ""}">${esc(p)}</span>` : "";
 };
-const capa = j => j.imagem ? `<img src="${esc(mini(j.imagem))}" alt="" loading="lazy">` : "";
+const capa = j => j.imagem ? `<img src="${esc(imageURL(mini(j.imagem)))}" alt="" loading="lazy">` : "";
 
 onAuthStateChanged(auth, async user => {
   if (!user) { location.href = "login.html"; return; }
   try {
     const snap = await getDocs(collection(db, "jogos"));
-    const grupos = {};
+    const grupos = Object.create(null);
     snap.docs.forEach(d => {
       const j = { id: d.id, ...d.data() };
       if (!j.uid || j.uid === user.uid) return;
@@ -900,7 +898,7 @@ onAuthStateChanged(auth, async user => {
     pessoas.forEach(p => {
       const b = document.createElement("button");
       b.className = "pessoa";
-      b.innerHTML = `<span class="foto">${p.foto ? `<img src="${esc(p.foto)}" alt="">` : esc(p.nome[0].toUpperCase())}</span>${esc(p.nome)}`;
+      b.innerHTML = `<span class="foto">${p.foto ? `<img src="${esc(imageURL(p.foto))}" alt="">` : esc(p.nome[0].toUpperCase())}</span>${esc(p.nome)}`;
       b.onclick = () => {
         document.querySelectorAll(".pessoa").forEach(x => x.classList.toggle("ativa", x === b));
         atual = p;
