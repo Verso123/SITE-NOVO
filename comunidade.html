@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Comunidade</title>
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  background: #0f0f0f;
+  color: white;
+  min-height: 100vh;
+}
+
+header {
+  background: linear-gradient(135deg, #121212 0%, #1a1230 100%);
+  padding: 18px 25px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #222;
+}
+
+header h1 {
+  font-size: 22px;
+  font-weight: 800;
+}
+
+header h1 span {
+  color: #7c6af7;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.user-info {
+  font-size: 13px;
+  color: #888;
+}
+
+.user-info strong {
+  color: #bbb;
+}
+
+.btn-header {
+  background: #1e1e3a;
+  color: #aaa;
+  text-decoration: none;
+  padding: 7px 14px;
+  border-radius: 6px;
+  border: 1px solid #333;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.btn-header:hover {
+  background: #2a2a4a;
+}
+
+.btn-sair {
+  color: #f87171;
+  border-color: #4a1a1a;
+  background: #2b0d0d;
+}
+
+.btn-sair:hover {
+  background: #3a1010;
+}
+
+.stats-wrap {
+  display: flex;
+  gap: 12px;
+  margin: 20px 20px 0;
+  flex-wrap: wrap;
+}
+
+.stat {
+  background: #151520;
+  border: 1px solid #2a2a3a;
+  border-radius: 10px;
+  padding: 12px 18px;
+  flex: 1;
+  min-width: 100px;
+  text-align: center;
+}
+
+.stat .num {
+  font-size: 22px;
+  font-weight: 700;
+  color: #7c6af7;
+}
+
+.stat .lbl {
+  font-size: 11px;
+  color: #777;
+  margin-top: 3px;
+}
+
+.acoes {
+  margin: 16px 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.acoes button,
+.acoes select,
+.acoes input[type="text"] {
+  background: #1b1b1b;
+  color: white;
+  border: 1px solid #444;
+  padding: 0 14px;
+  height: 36px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  transition: background 0.2s;
+}
+
+.acoes button:hover,
+.acoes select:hover {
+  background: #2a2a2a;
+}
+
+.acoes select {
+  appearance: auto;
+}
+
+.acoes input[type="text"] {
+  cursor: text;
+  min-width: 160px;
+}
+
+.acoes input[type="text"]:focus {
+  outline: none;
+  border-color: #7c6af7;
+}
+
+.btn-add {
+  background: #7c6af7 !important;
+  color: white !important;
+  border-color: #7c6af7 !important;
+  font-weight: 700 !important;
+}
+
+.btn-add:hover {
+  opacity: 0.88;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  margin: 0 10px 30px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 700px;
+}
+
+th {
+  background: #111;
+  padding: 12px 10px;
+  border-bottom: 1px solid #333;
+  font-size: 13px;
+  color: #aaa;
+  white-space: nowrap;
+}
+
+td {
+  padding: 11px 10px;
+  border-bottom: 1px solid #1e1e1e;
+  text-align: center;
+  font-size: 14px;
+}
+
+tr.jogo-row {
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+tr.jogo-row:hover {
+  background: #1a1a1a;
+}
+
+tr.jogo-row.nota10 {
+  border-left: 3px solid #f59e0b;
+}
+
+td img {
+  width: 54px;
+  height: 54px;
+  object-fit: cover;
+  border-radius: 6px;
+  display: block;
+  margin: 0 auto;
+}
+
+.badge {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.badge-PC {
+  background: #2a1a5c;
+  color: #a78bfa;
+  border: 1px solid #4a3a8c;
+}
+
+.badge-PS {
+  background: #1a3a5c;
+  color: #60b4ff;
+  border: 1px solid #2a5a8c;
+}
+
+.badge-Nintendo {
+  background: #4a1418;
+  color: #ff7b7b;
+  border: 1px solid #8c2a30;
+}
+
+.badge-Xbox {
+  background: #1a3a1a;
+  color: #4ade80;
+  border: 1px solid #2a5a2a;
+}
+
+.nota-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+.estrelas {
+  color: #f59e0b;
+  font-size: 11px;
+}
+
+.nota-num {
+  font-weight: 700;
+  font-size: 14px;
+}
+
+tr.comentario td {
+  background: #111;
+  text-align: left;
+  padding: 18px 24px;
+  font-style: italic;
+  color: #ccc;
+  line-height: 1.6;
+  font-size: 14px;
+}
+
+/* ZERANDO AGORA */
+
+.zerando { margin: 20px 20px 0; }
+.zerando h2 { font-size: 15px; margin-bottom: 10px; color: #4ade80; }
+.zerando-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+.zerando-card { display: flex; gap: 14px; align-items: center; background: linear-gradient(135deg, #10251a, #151520); border: 1px solid #26583a; border-radius: 12px; padding: 14px; }
+.zerando-card img { width: 80px; height: 80px; object-fit: cover; border-radius: 8px; flex-shrink: 0; }
+.zerando-info { min-width: 0; flex: 1; }
+.zerando-nome { font-weight: 800; font-size: 16px; margin-bottom: 4px; }
+.zerando-meta { font-size: 12px; color: #999; margin-bottom: 8px; }
+.zerando-card .row-btns { justify-content: flex-start; flex-wrap: wrap; }
+.zerando-card button { border: none; border-radius: 5px; cursor: pointer; padding: 6px 10px; font-size: 12px; }
+.btn-zerei { background: #1f6b3d; color: white; font-weight: 700; }
+.zerando-vazio { font-size: 13px; color: #666; border: 1px dashed #2a2a3a; border-radius: 12px; padding: 16px; }
+
+.platinando h2 { color: #f59e0b; }
+.platinando .zerando-card { background: linear-gradient(135deg, #2a2010, #151520); border-color: #6b4e16; }
+.platinando .btn-zerei { background: #8a5a06; }
+
+/* MODAL */
+
+.modal-bg {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 20px;
+}
+
+.modal {
+  background: #13132a;
+  border: 1px solid #2a2a4a;
+  border-radius: 16px;
+  padding: 28px;
+  width: 100%;
+  max-width: 520px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.modal h2 {
+  font-size: 16px;
+  color: #7c6af7;
+  margin-bottom: 20px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.modal label {
+  display: block;
+  font-size: 12px;
+  color: #888;
+  margin-bottom: 5px;
+  margin-top: 14px;
+}
+
+.modal input,
+.modal select,
+.modal textarea {
+  width: 100%;
+  background: #0e0e22;
+  border: 1px solid #2a2a4a;
+  color: #e0e0e0;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.modal input:focus,
+.modal select:focus,
+.modal textarea:focus {
+  outline: none;
+  border-color: #7c6af7;
+}
+
+.modal textarea {
+  resize: vertical;
+  min-height: 80px;
+}
+
+.modal-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.modal-grid .full {
+  grid-column: 1 / -1;
+}
+
+.modal-btns {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.modal-btns button {
+  flex: 1;
+  padding: 11px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.btn-ok {
+  background: #7c6af7;
+  color: white;
+}
+
+.btn-ok:hover {
+  opacity: 0.88;
+}
+
+.btn-cancel {
+  background: #1e1e3a;
+  color: #aaa;
+  border: 1px solid #333 !important;
+}
+
+.upload-area {
+  border: 2px dashed #2a2a4a;
+  border-radius: 10px;
+  padding: 16px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.2s;
+  position: relative;
+}
+
+.upload-area:hover {
+  border-color: #7c6af7;
+}
+
+.upload-area input[type="file"] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.upload-area p {
+  font-size: 12px;
+  color: #777;
+}
+
+#preview-img {
+  max-height: 80px;
+  max-width: 100%;
+  border-radius: 6px;
+  margin-top: 8px;
+}
+
+.url-toggle {
+  font-size: 12px;
+  color: #7c6af7;
+  cursor: pointer;
+  margin-top: 6px;
+  display: inline-block;
+}
+
+#modal-status {
+  margin-top: 12px;
+  padding: 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  display: none;
+  text-align: center;
+}
+
+#modal-status.ok {
+  background: #0d2b1d;
+  color: #4ade80;
+}
+
+#modal-status.err {
+  background: #2b0d0d;
+  color: #f87171;
+}
+
+.estado {
+  text-align: center;
+  padding: 60px 20px;
+  color: #555;
+}
+
+.spinner {
+  width: 36px;
+  height: 36px;
+  border: 3px solid #2a2a2a;
+  border-top-color: #7c6af7;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  margin: 0 auto 14px;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* AÇÕES NA LINHA */
+
+.row-btns {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+}
+
+.btn-edit-row,
+.btn-del-row {
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  padding: 4px 8px;
+  font-size: 12px;
+}
+
+.btn-edit-row {
+  background: #1e1e3a;
+  color: #aaa;
+}
+
+.btn-del-row {
+  background: #2b0d0d;
+  color: #f87171;
+}
+
+
+/* ============================================================
+   BIBLIOTECA RAWG
+============================================================ */
+.rawg-box {
+  grid-column: 1 / -1;
+  background: linear-gradient(135deg, #101024 0%, #17172f 100%);
+  border: 1px solid #32325a;
+  border-radius: 12px;
+  padding: 14px;
+  margin-bottom: 4px;
+}
+
+.rawg-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.rawg-head strong {
+  font-size: 13px;
+  color: #d8d4ff;
+}
+
+.rawg-head button,
+.rawg-search-row button,
+.rawg-config-row button {
+  border: 1px solid #3b3b69;
+  background: #242447;
+  color: #ddd;
+  border-radius: 8px;
+  padding: 9px 11px;
+  cursor: pointer;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.rawg-head button:hover,
+.rawg-search-row button:hover,
+.rawg-config-row button:hover {
+  background: #31315c;
+}
+
+.rawg-search-row,
+.rawg-config-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.rawg-search-row input,
+.rawg-config-row input {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+
+.rawg-config {
+  display: none;
+  padding: 10px;
+  margin-bottom: 10px;
+  border-radius: 9px;
+  background: #0c0c1c;
+  border: 1px solid #29294a;
+}
+
+.rawg-config small,
+.rawg-note {
+  display: block;
+  color: #777;
+  font-size: 10px;
+  line-height: 1.45;
+  margin-top: 7px;
+}
+
+.rawg-config a,
+.rawg-attribution a {
+  color: #9b8aff;
+}
+
+.rawg-results {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+  max-height: 330px;
+  overflow-y: auto;
+}
+
+.rawg-result {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  background: #0d0d1f;
+  border: 1px solid #29294a;
+  border-radius: 9px;
+  padding: 8px;
+  cursor: pointer;
+  transition: .15s;
+}
+
+.rawg-result:hover {
+  border-color: #7c6af7;
+  background: #15152b;
+}
+
+.rawg-result img {
+  width: 96px;
+  height: 64px;
+  border-radius: 7px;
+  object-fit: cover;
+  background: #090916;
+}
+
+.rawg-result-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: #eee;
+  margin-bottom: 4px;
+}
+
+.rawg-result-meta {
+  font-size: 10px;
+  line-height: 1.45;
+  color: #85859b;
+}
+
+.rawg-result-select {
+  color: #a99cff;
+  font-size: 18px;
+  padding: 0 6px;
+}
+
+.rawg-loading,
+.rawg-empty,
+.rawg-error {
+  padding: 12px;
+  text-align: center;
+  color: #888;
+  font-size: 11px;
+  border-radius: 8px;
+  background: #0d0d1f;
+  border: 1px dashed #29294a;
+}
+
+.rawg-error {
+  color: #ff9b9b;
+  border-color: #5a252e;
+  background: #2a1015;
+}
+
+.rawg-selected {
+  display: none;
+  margin-top: 10px;
+  padding: 10px;
+  background: #10251a;
+  border: 1px solid #26583a;
+  color: #9ce0b6;
+  border-radius: 9px;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.rawg-selected b {
+  color: #d8ffe6;
+}
+
+.rawg-attribution {
+  margin: 8px 20px 24px;
+  text-align: right;
+  color: #555;
+  font-size: 10px;
+}
+
+@media (max-width: 560px) {
+  .rawg-search-row,
+  .rawg-config-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .rawg-result {
+    grid-template-columns: 72px minmax(0, 1fr);
+  }
+
+  .rawg-result img {
+    width: 72px;
+    height: 54px;
+  }
+
+  .rawg-result-select {
+    display: none;
+  }
+}
+
+/* RESPONSIVO */
+
+@media (max-width: 700px) {
+  header {
+    padding: 15px;
+  }
+
+  header h1 {
+    font-size: 18px;
+  }
+
+  .user-info {
+    display: none;
+  }
+
+  .stats-wrap {
+    margin: 15px;
+  }
+
+  .stat {
+    min-width: calc(50% - 6px);
+  }
+
+  .acoes {
+    margin: 15px;
+  }
+
+  .modal-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .modal-grid .full {
+    grid-column: auto;
+  }
+
+  .modal {
+    padding: 20px;
+  }
+}
+
+.pessoas{display:flex;gap:10px;flex-wrap:wrap;margin:20px 20px 0}
+.pessoa{display:flex;align-items:center;gap:9px;background:#151520;border:1px solid #2a2a3a;color:#ddd;border-radius:30px;padding:6px 16px 6px 6px;cursor:pointer;font-size:13px;font-weight:600}
+.pessoa.ativa{border-color:#7c6af7;background:#211d40}
+.pessoa .foto{width:32px;height:32px;border-radius:50%;background:#6657df;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.pessoa .foto img{width:100%;height:100%;object-fit:cover}
+.aviso{margin:30px 20px;text-align:center;color:#888}
+td img[hidden]{display:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>👥 <span>Comunidade</span></h1>
+  <div class="header-right">
+    <a class="btn-header" href="todos.html">🎮 Meus Jogos</a>
+    <a class="btn-header" href="inicio.html">← Voltar</a>
+  </div>
+</header>
+
+<div class="pessoas" id="pessoas"></div>
+<div class="aviso" id="aviso">Carregando...</div>
+
+<div id="perfil" hidden>
+  <section class="zerando" id="sec-zerando"><h2>▶ Zerando agora</h2><div class="zerando-lista"></div></section>
+  <section class="zerando platinando" id="sec-platinando"><h2>🏆 Platinando agora</h2><div class="zerando-lista"></div></section>
+
+  <div class="stats-wrap">
+    <div class="stat"><div class="num" id="st-total"></div><div class="lbl">Zerados</div></div>
+    <div class="stat"><div class="num" id="st-nota"></div><div class="lbl">Nota Média</div></div>
+    <div class="stat"><div class="num" id="st-horas"></div><div class="lbl">Horas Totais</div></div>
+    <div class="stat"><div class="num" id="st-platinas"></div><div class="lbl">Platinas</div></div>
+    <div class="stat"><div class="num" id="st-nota10"></div><div class="lbl">Nota 10</div></div>
+  </div>
+
+  <div class="acoes">
+    <select id="ordem">
+      <option value="recentes">🕒 Últimos atualizados</option>
+      <option value="az">🔤 A–Z</option>
+      <option value="nota-maior">⭐ Maior nota</option>
+      <option value="nota-menor">⭐ Menor nota</option>
+      <option value="platina">🏆 Platina</option>
+      <option value="horas-maior">⏱ Mais horas</option>
+      <option value="horas-menor">⏱ Menos horas</option>
+      <option value="data-recente">📅 Data recente</option>
+      <option value="data-antiga">📅 Data antiga</option>
+    </select>
+    <select id="plat">
+      <option value="">🎮 Todas</option>
+      <option>PC</option>
+      <option>PlayStation</option>
+      <option>Xbox</option>
+      <option>Nintendo</option>
+    </select>
+    <input type="text" id="busca" placeholder="🔍 Buscar jogo...">
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Capa</th><th>Jogo</th><th>Gênero</th><th>Plataforma</th><th>Horas</th><th>Nota</th><th>Data</th><th>Platina</th></tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import {getFirestore,collection,getDocs,doc,getDoc} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const firebaseConfig = {
+
+  apiKey: "AIzaSyAaIxroCAMOvDxg5aLUr2P8jweygemm1uM",
+
+  authDomain:
+    "lista-de-jogos-f1874.firebaseapp.com",
+
+  projectId:
+    "lista-de-jogos-f1874",
+
+  storageBucket:
+    "lista-de-jogos-f1874.firebasestorage.app",
+
+  messagingSenderId:
+    "692334284655",
+
+  appId:
+    "1:692334284655:web:a55db647b5f8b39d00a29a"
+
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const $ = id => document.getElementById(id);
+
+// Tudo que vem de outras pessoas passa por aqui antes de ir para a tela.
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));
+
+let pessoas = [];
+let atual = null;
+
+const numero = v => parseFloat(String(v ?? "").replace(",", ".")) || 0;
+const temNota = j => j.nota !== null && j.nota !== undefined && j.nota !== "";
+const horas = j => {
+  const h = String(j.horas || "").toLowerCase();
+  const n = numero(h.replace(/[^0-9.,]/g, ""));
+  return h.includes("m") ? n / 60 : n;
+};
+const quando = j => String(j.data || "").split("/").reverse().join("");
+const plataforma = p => /^(ps ?[1-5]?|play ?[1-5]?|playstation ?[1-5]?)$/i.test(p || "") ? "PlayStation" : String(p || "");
+const badge = p => {
+  const c = {PC:"badge-PC", PlayStation:"badge-PS", Xbox:"badge-Xbox", Nintendo:"badge-Nintendo"}[p];
+  return p ? `<span class="badge ${c || ""}">${esc(p)}</span>` : "";
+};
+const capa = j => j.imagem ? `<img src="${esc(j.imagem)}" alt="" loading="lazy">` : "";
+
+onAuthStateChanged(auth, async user => {
+  if (!user) { location.href = "login.html"; return; }
+  try {
+    const snap = await getDocs(collection(db, "jogos"));
+    const grupos = {};
+    snap.docs.forEach(d => {
+      const j = { id: d.id, ...d.data() };
+      if (!j.uid || j.uid === user.uid) return;
+      j.plataforma = plataforma(j.plataforma);
+      (grupos[j.uid] ||= []).push(j);
+    });
+
+    pessoas = await Promise.all(Object.entries(grupos).map(async ([uid, jogos]) => {
+      let p = {};
+      try {
+        const s = await getDoc(doc(db, "usuarios", uid));
+        if (s.exists()) p = s.data();
+      } catch (e) { console.warn(e); }
+      return { uid, jogos, nome: p.nome || "Jogador", foto: p.fotoURL || "" };
+    }));
+    pessoas.sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
+
+    $("aviso").textContent = pessoas.length
+      ? "Clique em uma pessoa para ver os jogos dela."
+      : "Ninguém mais cadastrou jogos ainda.";
+
+    pessoas.forEach(p => {
+      const b = document.createElement("button");
+      b.className = "pessoa";
+      b.innerHTML = `<span class="foto">${p.foto ? `<img src="${esc(p.foto)}" alt="">` : esc(p.nome[0].toUpperCase())}</span>${esc(p.nome)}`;
+      b.onclick = () => {
+        document.querySelectorAll(".pessoa").forEach(x => x.classList.toggle("ativa", x === b));
+        atual = p;
+        $("aviso").hidden = true;
+        $("perfil").hidden = false;
+        $("ordem").value = "recentes";
+        $("plat").value = "";
+        $("busca").value = "";
+        mostrar();
+      };
+      $("pessoas").appendChild(b);
+    });
+  } catch (e) {
+    console.error(e);
+    $("aviso").textContent = e.code === "permission-denied"
+      ? "Sem permissão para ver as outras listas. Falta ajustar as regras do Firestore."
+      : "Erro ao carregar: " + e.message;
+  }
+});
+
+function mostrar() {
+  for (const status of ["zerando", "platinando"]) {
+    const sec = $("sec-" + status);
+    const lista = atual.jogos.filter(j => j.status === status);
+    sec.hidden = !lista.length;
+    sec.querySelector(".zerando-lista").innerHTML = lista.map(j => `
+      <div class="zerando-card">${capa(j)}
+        <div class="zerando-info">
+          <div class="zerando-nome">${esc(j.nome)}</div>
+          <div class="zerando-meta">${esc([j.plataforma, j.horas].filter(Boolean).join(" • "))}</div>
+        </div>
+      </div>`).join("");
+  }
+
+  const zerados = atual.jogos.filter(j => j.status !== "zerando");
+  const notas = zerados.filter(temNota);
+  $("st-total").textContent = zerados.length;
+  $("st-nota").textContent = notas.length ? (notas.reduce((s, j) => s + numero(j.nota), 0) / notas.length).toFixed(1) : "—";
+  $("st-horas").textContent = Math.round(zerados.reduce((s, j) => s + horas(j), 0)) + "h";
+  $("st-platinas").textContent = zerados.filter(j => j.platina).length;
+  $("st-nota10").textContent = zerados.filter(j => numero(j.nota) >= 10).length;
+
+  const busca = $("busca").value.toLowerCase();
+  const plat = $("plat").value;
+  const porNota = dir => (a, b) => (temNota(b) - temNota(a)) || dir * (numero(a.nota) - numero(b.nota));
+  const ordens = {
+    "recentes": (a, b) => (b.atualizadoEm || 0) - (a.atualizadoEm || 0),
+    "az": (a, b) => String(a.nome).localeCompare(String(b.nome), "pt-BR"),
+    "nota-maior": porNota(-1),
+    "nota-menor": porNota(1),
+    "platina": (a, b) => !!b.platina - !!a.platina,
+    "horas-maior": (a, b) => horas(b) - horas(a),
+    "horas-menor": (a, b) => horas(a) - horas(b),
+    "data-recente": (a, b) => quando(b).localeCompare(quando(a)),
+    "data-antiga": (a, b) => quando(a).localeCompare(quando(b))
+  };
+  const lista = zerados
+    .filter(j => (!plat || j.plataforma === plat) && String(j.nome || "").toLowerCase().includes(busca))
+    .sort(ordens[$("ordem").value]);
+
+  $("tbody").innerHTML = lista.length ? lista.map(j => `
+    <tr class="jogo-row${numero(j.nota) >= 10 ? " nota10" : ""}">
+      <td>${capa(j)}</td>
+      <td style="text-align:left;font-weight:600">${esc(j.nome)}</td>
+      <td>${esc(j.genero)}</td>
+      <td>${badge(j.plataforma)}</td>
+      <td>${esc(j.horas || "—")}</td>
+      <td><span class="nota-num">${temNota(j) ? "★ " + esc(j.nota) : "—"}</span></td>
+      <td>${esc(j.data || "—")}</td>
+      <td>${esc(j.platina)}</td>
+    </tr>
+    <tr class="comentario" hidden><td colspan="8">${esc(j.review || "Sem comentário cadastrado.")}</td></tr>`).join("")
+    : '<tr><td colspan="8"><div class="estado">Nenhum jogo encontrado.</div></td></tr>';
+}
+
+$("tbody").onclick = e => {
+  const linha = e.target.closest("tr.jogo-row");
+  if (linha) linha.nextElementSibling.hidden = !linha.nextElementSibling.hidden;
+};
+$("ordem").onchange = mostrar;
+$("plat").onchange = mostrar;
+$("busca").oninput = mostrar;
+</script>
+</body>
+</html>
