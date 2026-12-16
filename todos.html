@@ -736,15 +736,15 @@ tr.comentario td {
   }
 }
 
-/* Borda fina na cor da plataforma */
-table { border-collapse: separate; border-spacing: 0 4px; }
-tr[data-plat="PC"] { --cor: #a78bfa; }
-tr[data-plat="PlayStation"] { --cor: #60b4ff; }
-tr[data-plat="Xbox"] { --cor: #4ade80; }
-tr[data-plat="Nintendo"] { --cor: #ff6b6b; }
-tr.jogo-row td { border-top: 1px solid var(--cor, #1e1e1e); border-bottom: 1px solid var(--cor, #1e1e1e); }
-tr.jogo-row td:first-child { border-left: 1px solid var(--cor, #1e1e1e); border-radius: 8px 0 0 8px; }
-tr.jogo-row td:last-child { border-right: 1px solid var(--cor, #1e1e1e); border-radius: 0 8px 8px 0; }
+/* Borda fina na cor da plataforma, uma caixa por sequência */
+table { border-collapse: separate; border-spacing: 0; }
+tr[data-cor="PC"] { --cor: #a78bfa; }
+tr[data-cor="PlayStation"] { --cor: #60b4ff; }
+tr[data-cor="Xbox"] { --cor: #4ade80; }
+tr[data-cor="Nintendo"] { --cor: #ff6b6b; }
+tr.grupo td { border-top: 0; border-bottom: 0; }
+tr.grupo td:first-child { border-left: 1px solid var(--cor, #1e1e1e); }
+tr.grupo td:last-child { border-right: 1px solid var(--cor, #1e1e1e); }
 </style>
 </head>
 
@@ -3075,6 +3075,23 @@ function limparModal() {
   if (rawgSearch) rawgSearch.value = "";
 
 }
+
+// Junta jogos seguidos da mesma plataforma dentro de uma só borda.
+function agrupar() {
+  const corpo = document.getElementById("tbody");
+  const linhas = Array.from(corpo.rows).filter(r => !r.hidden && r.style.display !== "none");
+  let cor = "";
+  const cores = linhas.map(r => (r.classList.contains("comentario") ? cor : (cor = r.dataset.plat || "")));
+  linhas.forEach((r, i) => {
+    r.dataset.cor = cores[i];
+    r.classList.toggle("grupo", !!cores[i]);
+    r.classList.toggle("ini", cores[i] !== cores[i - 1]);
+    r.classList.toggle("fim", cores[i] !== cores[i + 1]);
+  });
+}
+// Refaz os grupos sempre que a tabela muda (ordenar, filtrar, abrir comentário).
+new MutationObserver(agrupar).observe(document.getElementById("tbody"),
+  { childList: true, subtree: true, attributes: true, attributeFilter: ["style", "hidden"] });
 
 </script>
 
