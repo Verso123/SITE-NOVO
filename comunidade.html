@@ -748,9 +748,15 @@ tr[data-cor="PC"] { --cor: #a78bfa; }
 tr[data-cor="PlayStation"] { --cor: #60b4ff; }
 tr[data-cor="Xbox"] { --cor: #4ade80; }
 tr[data-cor="Nintendo"] { --cor: #ff6b6b; }
-tr.grupo td { border-top: 0; border-bottom: 0; }
-tr.grupo td:first-child { border-left: 1px solid var(--cor, #1e1e1e); }
-tr.grupo td:last-child { border-right: 1px solid var(--cor, #1e1e1e); }
+/* só uma barrinha à esquerda, na cor da plataforma */
+tr.jogo-row td, tr.comentario td { border-bottom: 1px solid #1e1e1e; }
+tr.grupo td:first-child { position: relative; }
+tr.grupo td:first-child::before {
+  content: ""; position: absolute; left: 0; top: 0; bottom: -1px; width: 3px;
+  background: var(--cor, transparent); pointer-events: none;
+}
+tr.grupo.ini td:first-child::before { top: 3px; }
+tr.grupo.fim td:first-child::before { bottom: 3px; }
 </style>
 </head>
 <body>
