@@ -1133,6 +1133,15 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 
 
+const SEM_CAPA = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='54' height='54'%3E%3Crect width='54' height='54' fill='%231a1a2e'/%3E%3C/svg%3E";
+
+// Pede uma versão pequena da capa (as originais são muito pesadas).
+function mini(url) {
+  return String(url || "")
+    .replace(/^(https:\/\/media\.rawg\.io\/media\/)(?!resize|crop)/, "$1resize/420/-/")
+    .replace(/^(https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/)(?=v\d)/, "$1w_200,c_limit,q_auto,f_auto/");
+}
+
 let usuarioAtual = null;
 
 let todosJogos = [];
@@ -1499,7 +1508,7 @@ function renderAndamento(status, listaId) {
 
   lista.innerHTML = jogos.map(j => `
     <div class="zerando-card" data-id="${escaparHtmlRawg(j.id)}">
-      ${j.imagem ? `<img src="${escaparHtmlRawg(j.imagem)}" alt="">` : ""}
+      ${j.imagem ? `<img src="${escaparHtmlRawg(mini(j.imagem))}" alt="" loading="lazy">` : ""}
       <div class="zerando-info">
         <div class="zerando-nome">${escaparHtmlRawg(j.nome)}</div>
         <div class="zerando-meta">
@@ -1622,8 +1631,7 @@ function renderizar(jogos) {
 
 
     const imgSrc =
-      j.imagem ||
-      "https://via.placeholder.com/54x54/1a1a2e/7c6af7?text=%3F";
+      mini(j.imagem) || SEM_CAPA;
 
 
     const estrelas =
@@ -1650,7 +1658,7 @@ function renderizar(jogos) {
 
           <img
             src="${imgSrc}"
-            onerror="this.src='https://via.placeholder.com/54x54/1a1a2e/7c6af7?text=%3F'"
+            onerror="this.onerror=null;this.src='${SEM_CAPA.replace(/'/g, "%27")}'"
             loading="lazy"
           >
 
