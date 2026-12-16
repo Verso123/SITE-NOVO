@@ -285,6 +285,10 @@ tr.comentario td {
 .btn-zerei { background: #1f6b3d; color: white; font-weight: 700; }
 .zerando-vazio { font-size: 13px; color: #666; border: 1px dashed #2a2a3a; border-radius: 12px; padding: 16px; }
 
+.platinando h2 { color: #f59e0b; }
+.platinando .zerando-card { background: linear-gradient(135deg, #2a2010, #151520); border-color: #6b4e16; }
+.platinando .btn-zerei { background: #8a5a06; }
+
 /* MODAL */
 
 .modal-bg {
@@ -785,6 +789,7 @@ tr.comentario td {
         <select id="f-status">
           <option value="zerado">✅ Já zerei</option>
           <option value="zerando">▶ Zerando agora</option>
+          <option value="platinando">🏆 Platinando agora (já zerei)</option>
         </select>
       </div>
 
@@ -934,6 +939,11 @@ tr.comentario td {
 <section class="zerando">
   <h2>▶ Zerando agora</h2>
   <div class="zerando-lista" id="zerando-lista"></div>
+</section>
+
+<section class="zerando platinando">
+  <h2>🏆 Platinando agora</h2>
+  <div class="zerando-lista" id="platinando-lista"></div>
 </section>
 
 <div class="stats-wrap">
@@ -1440,7 +1450,9 @@ async function carregarJogos() {
     // Jogos antigos não têm "status", então contam como zerados.
     const zerados = todosJogos.filter(j => j.status !== "zerando");
 
-    renderZerando(todosJogos.filter(j => j.status === "zerando"));
+    renderAndamento("zerando", "zerando-lista");
+
+    renderAndamento("platinando", "platinando-lista");
 
     renderizar(zerados);
 
@@ -1472,13 +1484,18 @@ async function carregarJogos() {
    ZERANDO AGORA
 ============================================================ */
 
-function renderZerando(jogos) {
+function renderAndamento(status, listaId) {
 
-  const lista = document.getElementById("zerando-lista");
+  const jogos = todosJogos.filter(j => j.status === status);
+
+  const platinando = status === "platinando";
+
+  const lista = document.getElementById(listaId);
 
   if (!jogos.length) {
-    lista.innerHTML =
-      '<div class="zerando-vazio">Nenhum jogo em andamento. Adicione um jogo e escolha "Zerando agora".</div>';
+    lista.innerHTML = platinando
+      ? '<div class="zerando-vazio">Nenhuma platina em andamento. Edite um jogo e escolha "Platinando agora".</div>'
+      : '<div class="zerando-vazio">Nenhum jogo em andamento. Adicione um jogo e escolha "Zerando agora".</div>';
     return;
   }
 
@@ -1491,7 +1508,7 @@ function renderZerando(jogos) {
           ${escaparHtmlRawg([j.plataforma, j.horas].filter(Boolean).join(" • "))}
         </div>
         <div class="row-btns">
-          <button class="btn-zerei">✅ Zerei!</button>
+          <button class="btn-zerei">${platinando ? "🏆 Platinei!" : "✅ Zerei!"}</button>
           <button class="btn-edit-row">✏️</button>
           <button class="btn-del-row">🗑️</button>
         </div>
@@ -1506,6 +1523,11 @@ function renderZerando(jogos) {
     card.querySelector(".btn-zerei").onclick = e => {
       editarJogo(e, jogo.id);
       document.getElementById("f-status").value = "zerado";
+      if (platinando) {
+        document.getElementById("f-platina").value = "🏆";
+        modalStatus("Parabéns pela platina! Clique em Salvar.", "ok");
+        return;
+      }
       const hoje = new Date();
       hoje.setMinutes(hoje.getMinutes() - hoje.getTimezoneOffset());
       document.getElementById("f-data").value = hoje.toISOString().slice(0, 10);
