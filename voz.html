@@ -517,6 +517,7 @@ header{
 <div class="toast" id="toast"></div>
 </section></main>
 <script type="module">
+import {esc, arg, imageURL, setAvatar} from "./ui-utils.js";
 import{initializeApp}from'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';import{getAuth,onAuthStateChanged}from'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';import{getFirestore,doc,setDoc,getDoc,updateDoc,collection,addDoc,onSnapshot,getDocs,deleteDoc,runTransaction,serverTimestamp,arrayUnion,arrayRemove,query,orderBy,limit}from'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
 const cfg={apiKey:'AIzaSyAaIxroCAMOvDxg5aLUr2P8jweygemm1uM',authDomain:'lista-de-jogos-f1874.firebaseapp.com',projectId:'lista-de-jogos-f1874',storageBucket:'lista-de-jogos-f1874.firebasestorage.app',messagingSenderId:'692334284655',appId:'1:692334284655:web:a55db647b5f8b39d00a29a'};const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app);let pc,micStream,screenStream,roomId,isHost=false,unsubs=[];const remote=document.getElementById('remote'),status=document.getElementById('status'),streamPreview=document.getElementById('streamPreview'),mainStream=document.getElementById('mainStream');let remoteStreamAtual=null;
 let screenPc=null;
@@ -564,8 +565,7 @@ onAuthStateChanged(auth,async u=>{
   if(ds) ds.textContent='● '+(meuPerfilAtual.status||'Online');
   const da=document.getElementById('dockAvatar');
   if(da){
-    if(meuPerfilAtual.fotoURL) da.innerHTML=`<img src="${meuPerfilAtual.fotoURL}" alt="">`;
-    else da.textContent=iniciais(meuPerfilAtual.nome||'EU');
+    setAvatar(da,meuPerfilAtual.fotoURL,iniciais(meuPerfilAtual.nome||'EU'));
   }
   aplicarEstadoDeafen();
   observarSalas();
@@ -1012,8 +1012,9 @@ let membrosSalaAtual=[];
 function avatarHTML(u,extraId=''){
   const nome=u?.nome||'Usuário';
   const foto=u?.foto||u?.fotoURL||'';
-  const conteudo=foto?`<img src="${foto}" alt="">`:iniciais(nome);
-  return `<div class="avatar" ${extraId?`id="${extraId}"`:''}>${conteudo}<span class="dot"></span></div>`;
+  const url=imageURL(foto);
+  const conteudo=url?`<img src="${esc(url)}" alt="">`:esc(iniciais(nome));
+  return `<div class="avatar" ${extraId?`id="${esc(extraId)}"`:''}>${conteudo}<span class="dot"></span></div>`;
 }
 
 function renderMembrosDaSala(usuarios){
@@ -1040,10 +1041,10 @@ function renderMembrosDaSala(usuarios){
   box.innerHTML=ativos.map(u=>{
     const eu=u.uid===auth.currentUser?.uid;
     const avatarId=eu?'myAvatar':`member-${u.uid}`;
-    return `<div class="member" data-uid="${u.uid}" data-remote="${eu?'0':'1'}">
+    return `<div class="member" data-uid="${esc(u.uid)}" data-remote="${eu?'0':'1'}">
       ${avatarHTML(u,avatarId)}
       <div>
-        <div class="member-name">${u.nome||'Usuário'}${eu?' <span style="color:#7c6af7;font-size:10px">(você)</span>':''}</div>
+        <div class="member-name">${esc(u.nome||'Usuário')}${eu?' <span style="color:#7c6af7;font-size:10px">(você)</span>':''}</div>
         <div class="member-state">${eu?'🎙️ Microfone ligado':statusUsuario(u.status)}</div>
       </div>
     </div>`;
@@ -1085,7 +1086,7 @@ function renderUsuariosSala(id,usuarios){
   }
 
   const markup=ativos.map(u=>
-    `<span class="room-user" title="${u.nome||'Usuário'}">${u.foto?`<img src="${u.foto}" alt="">`:iniciais(u.nome||'Usuário')}</span>`
+    `<span class="room-user" title="${esc(u.nome||'Usuário')}">${u.foto?`<img src="${esc(imageURL(u.foto))}" alt="">`:esc(iniciais(u.nome||'Usuário'))}</span>`
   ).join('');
 
   el.innerHTML=markup;
@@ -1557,6 +1558,7 @@ window.compartilhar=async()=>{
     const largura=streamResolution===1080?1920:1280;
     const altura=streamResolution===1080?1080:720;
 
+    if (!navigator.mediaDevices?.getDisplayMedia) throw new Error("Compartilhamento de tela indisponível neste navegador. Use um navegador de desktop compatível.");
     screenStream=await navigator.mediaDevices.getDisplayMedia({
       video:{
         width:{ideal:largura},
@@ -1988,14 +1990,14 @@ function detectarMudancasMembros(usuarios){
   atuais.forEach((u,uid)=>{
     if(!membrosAnteriores.has(uid) && uid!==auth.currentUser?.uid){
       beep('join');
-      eventoSala(`🟢 <b>${u.nome||'Usuário'}</b> entrou na sala`);
+      eventoSala(`🟢 <b>${esc(u.nome||'Usuário')}</b> entrou na sala`);
     }
   });
 
   membrosAnteriores.forEach((u,uid)=>{
     if(!atuais.has(uid) && uid!==auth.currentUser?.uid){
       beep('leave');
-      eventoSala(`⚪ <b>${u.nome||'Usuário'}</b> saiu da sala`);
+      eventoSala(`⚪ <b>${esc(u.nome||'Usuário')}</b> saiu da sala`);
     }
   });
 
@@ -2022,8 +2024,8 @@ function horarioChat(v){
 
 function avatarChatHTML(msg){
   const foto=msg.fotoURL||'';
-  if(foto)return `<img src="${escaparHtml(foto)}" alt="">`;
-  return iniciais(msg.nome||'Usuário');
+  if(foto)return `<img src="${esc(imageURL(foto))}" alt="">`;
+  return esc(iniciais(msg.nome||'Usuário'));
 }
 
 let chatDocsAtuais=[];
@@ -2062,13 +2064,13 @@ function renderChat(docs){
   box.innerHTML=docs.map(d=>{
     const m=d.data(), mine=m.uid===auth.currentUser?.uid;
     const reacts=m.reacoes||{};
-    const reactHtml=Object.entries(reacts).filter(([,uids])=>Array.isArray(uids)&&uids.length).map(([emo,uids])=>`<button class="reaction ${uids.includes(auth.currentUser?.uid)?'mine':''}" onclick="reagirMensagem('${d.id}','${emo}')">${emo} ${uids.length}</button>`).join('');
+    const reactHtml=Object.entries(reacts).filter(([,uids])=>Array.isArray(uids)&&uids.length).map(([emo,uids])=>`<button class="reaction ${uids.includes(auth.currentUser?.uid)?'mine':''}" onclick="reagirMensagem(${arg(d.id)},${arg(emo)})">${esc(emo)} ${uids.length}</button>`).join('');
     const reply=m.resposta?`<div class="chat-reply">↪ ${escaparHtml(m.resposta.nome||'Usuário')}: ${escaparHtml(m.resposta.texto||'')}</div>`:'';
     const mentioned=!mine && mensagemMencionaMe(m.texto);
-    return `<div class="chat-msg ${mentioned?'mentioned':''} ${m.fixada?'pinned':''}" data-msg-id="${d.id}">
+    return `<div class="chat-msg ${mentioned?'mentioned':''} ${m.fixada?'pinned':''}" data-msg-id="${esc(d.id)}">
       <div class="chat-avatar">${avatarChatHTML(m)}</div>
       <div>${reply}<div class="chat-head"><span class="chat-name">${escaparHtml(m.nome||'Usuário')}</span><span class="chat-time">${horarioChat(m.criadoEm)}</span>${m.editadoEm?'<span class="chat-edited">(editado)</span>':''}${m.fixada?'<span class="pin-mark">📌 fixada</span>':''}</div><div class="chat-text">${formatarTextoChat(m.texto||'')}</div><div class="chat-reactions">${reactHtml}</div></div>
-      <div class="chat-actions"><button class="chat-action" onclick="responderMensagem('${d.id}')" title="Responder">↩</button><button class="chat-action" onclick="abrirEmojis(event,'${d.id}')" title="Reagir">😀</button><button class="chat-action" onclick="alternarFixada('${d.id}')" title="${m.fixada?'Desafixar':'Fixar'}">📌</button>${mine?`<button class="chat-action" onclick="editarMensagem('${d.id}')" title="Editar">✎</button><button class="chat-action" onclick="excluirMensagem('${d.id}')" title="Excluir">🗑</button>`:''}</div>
+      <div class="chat-actions"><button class="chat-action" onclick="responderMensagem(${arg(d.id)})" title="Responder">↩</button><button class="chat-action" onclick="abrirEmojis(event,${arg(d.id)})" title="Reagir">😀</button><button class="chat-action" onclick="alternarFixada(${arg(d.id)})" title="${m.fixada?'Desafixar':'Fixar'}">📌</button>${mine?`<button class="chat-action" onclick="editarMensagem(${arg(d.id)})" title="Editar">✎</button><button class="chat-action" onclick="excluirMensagem(${arg(d.id)})" title="Excluir">🗑</button>`:''}</div>
     </div>`;
   }).join('');
   box.scrollTop=box.scrollHeight;
@@ -2093,14 +2095,14 @@ function iniciarChat(){
   chatCarregado=true;
 
   const ref=collection(db,'chats','geral','mensagens');
-  const q=query(ref,orderBy('criadoEm','asc'),limit(80));
+  const q=query(ref,orderBy('criadoEm','desc'),limit(80));
 
   chatUnsub=onSnapshot(q,s=>{
     const novos=[];
     s.docChanges().forEach(c=>{if(c.type==='added' && !idsMensagensConhecidas.has(c.doc.id))novos.push(c.doc);});
-    renderChat(s.docs);
+    renderChat([...s.docs].reverse());
     if(chatInicializado){
-      novos.forEach(d=>{const m=d.data();if(m.uid===auth.currentUser?.uid)return;if(!estaChatAberto())mensagensNaoLidas++;if(mensagemMencionaMe(m.texto)){eventoSala(`💬 <b>${m.nome||'Usuário'}</b> mencionou você`);beep('join');}});
+      novos.forEach(d=>{const m=d.data();if(m.uid===auth.currentUser?.uid)return;if(!estaChatAberto())mensagensNaoLidas++;if(mensagemMencionaMe(m.texto)){eventoSala(`💬 <b>${esc(m.nome||'Usuário')}</b> mencionou você`);beep('join');}});
       atualizarBadgeNaoLidas();
     }
     idsMensagensConhecidas=new Set(s.docs.map(d=>d.id));
@@ -2451,7 +2453,7 @@ async function v5SeedRooms(){
 function v5RenderRoomUsersMini(users,max=3){
   const ativos=(users||[]).filter(v5NowActive);
   if(!ativos.length)return '<span class="room-empty">Vazia</span>';
-  const shown=ativos.slice(0,max).map(u=>`<span class="room-user" title="${v5EscapeAttr(u.nome||'Usuário')}">${u.foto?`<img src="${v5EscapeAttr(u.foto)}" alt="">`:iniciais(u.nome||'Usuário')}</span>`).join('');
+  const shown=ativos.slice(0,max).map(u=>`<span class="room-user" title="${v5EscapeAttr(u.nome||'Usuário')}">${u.foto?`<img src="${esc(imageURL(u.foto))}" alt="">`:esc(iniciais(u.nome||'Usuário'))}</span>`).join('');
   return shown+(ativos.length>max?`<span class="room-count">+${ativos.length-max}</span>`:'');
 }
 
@@ -2997,6 +2999,7 @@ window.compartilhar=async()=>{
     const w=streamResolution===1080?1920:1280;
     const h=streamResolution===1080?1080:720;
 
+    if (!navigator.mediaDevices?.getDisplayMedia) throw new Error("Compartilhamento de tela indisponível neste navegador. Use um navegador de desktop compatível.");
     screenStream=await navigator.mediaDevices.getDisplayMedia({
       video:{width:{ideal:w},height:{ideal:h},frameRate:{ideal:streamFps,max:streamFps}},
       audio:true
@@ -3166,9 +3169,10 @@ async function v5CheckRoomAccess(id){
 
 async function v5JoinRoom(id){
   limparErro();if(!auth.currentUser)throw new Error('Sua sessão ainda não carregou.');if(fixedRoomKey===id){mostrarToast('Você já está nesta sala');return}
+  const meta=await v5CheckRoomAccess(id);
   if(fixedRoomKey)await v5CleanupRoom();
-  const meta=await v5CheckRoomAccess(id);fixedRoomKey=id;roomId=id;sessionId='v5-'+id;isHost=false;v5CurrentRoomMeta=meta;v5RoomEnteredAt=Date.now();v5SessionToken=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);v5SeenEvents.clear();
-  status.textContent='Abrindo microfone...';await v5OpenMic();aplicarEstadoPtt();await v5WritePresence();if(v5PresenceTimer)clearInterval(v5PresenceTimer);v5PresenceTimer=setInterval(v5WritePresence,5000);
+  fixedRoomKey=id;roomId=id;sessionId='v5-'+id;isHost=false;v5CurrentRoomMeta=meta;v5RoomEnteredAt=Date.now();v5SessionToken=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);v5SeenEvents.clear();
+  status.textContent='Abrindo microfone...';try{await v5OpenMic()}catch(e){fixedRoomKey=null;roomId=null;sessionId=null;v5CurrentRoomMeta=null;throw e}aplicarEstadoPtt();await v5WritePresence();if(v5PresenceTimer)clearInterval(v5PresenceTimer);v5PresenceTimer=setInterval(v5WritePresence,5000);
   await v5StartRoomSubs(id);show();document.getElementById('roomCode').textContent=v5RoomName(id);document.getElementById('sideRoomCode').textContent=v5RoomName(id);v5RenderRooms();status.textContent='Conectando aos participantes...';v5StartStats();v5StartAfk();
   const da=document.getElementById('dockActivity');if(da)da.textContent=v5ActivityGame?('🎮 '+v5ActivityGame):'';mostrarToast('Entrou em '+v5RoomName(id));
 }
@@ -3238,12 +3242,12 @@ window.criarSalaV5=async()=>{try{const nome=document.getElementById('newRoomName
 window.renomearSalaV5=async id=>{const meta=v5Rooms.get(id);if(!v5IsAdmin(meta)){mostrarToast('Somente administradores podem renomear');return}const nome=prompt('Novo nome da sala:',meta.nome||id);if(!nome?.trim())return;await setDoc(doc(db,'salasFixas',id),{nome:nome.trim().slice(0,32)},{merge:true});};
 window.apagarSalaV5=async id=>{const meta=v5Rooms.get(id);if(!v5IsOwner(meta)){mostrarToast('Somente o dono pode excluir a sala');return}if(meta.afk){mostrarToast('O canal AFK não pode ser excluído');return}if(!confirm('Excluir a sala "'+(meta.nome||id)+'"?'))return;if(fixedRoomKey===id)await sairSala();await deleteDoc(doc(db,'salasFixas',id));mostrarToast('Sala excluída')};
 window.privacidadeSalaV5=async id=>{const meta=v5Rooms.get(id);if(!v5IsOwner(meta)){mostrarToast('Somente o dono pode alterar a privacidade');return}if(meta.privada){await setDoc(doc(db,'salasFixas',id),{privada:false,pinHash:''},{merge:true});mostrarToast('Sala agora é pública')}else{const pin=prompt('Digite um PIN para a sala:');if(!pin)return;await setDoc(doc(db,'salasFixas',id),{privada:true,pinHash:await v5Sha256(pin)},{merge:true});mostrarToast('Sala agora é privada')}};
-function v5RenderRoomManager(){const box=document.getElementById('roomManagerList');if(!box)return;const arr=[...v5Rooms.values()].sort((a,b)=>String(a.nome).localeCompare(String(b.nome)));box.innerHTML=arr.map(r=>{const admin=v5IsAdmin(r),owner=v5IsOwner(r);return `<div class="v5-room-manage-item"><div><div class="v5-room-manage-name">${r.afk?'💤':'🔊'} ${escaparHtml(r.nome||r.id)} ${r.privada?'🔒':''}</div><div class="v5-room-manage-sub">${owner?'👑 Você é o dono':admin?'🛡 Você é admin':'Membro'} • ${(v5RoomUsers.get(r.id)||[]).filter(v5NowActive).length} conectado(s)</div></div><div class="v5-room-manage-actions">${admin?`<button onclick="renomearSalaV5('${v5EscapeAttr(r.id)}')">✎ Renomear</button>`:''}${owner?`<button onclick="privacidadeSalaV5('${v5EscapeAttr(r.id)}')">${r.privada?'🔓 Pública':'🔒 Privada'}</button>${r.afk?'':`<button onclick="apagarSalaV5('${v5EscapeAttr(r.id)}')">🗑 Excluir</button>`}`:''}</div></div>`}).join('')||'<div class="room-empty">Nenhuma sala.</div>'}
+function v5RenderRoomManager(){const box=document.getElementById('roomManagerList');if(!box)return;const arr=[...v5Rooms.values()].sort((a,b)=>String(a.nome).localeCompare(String(b.nome)));box.innerHTML=arr.map(r=>{const admin=v5IsAdmin(r),owner=v5IsOwner(r);return `<div class="v5-room-manage-item"><div><div class="v5-room-manage-name">${r.afk?'💤':'🔊'} ${escaparHtml(r.nome||r.id)} ${r.privada?'🔒':''}</div><div class="v5-room-manage-sub">${owner?'👑 Você é o dono':admin?'🛡 Você é admin':'Membro'} • ${(v5RoomUsers.get(r.id)||[]).filter(v5NowActive).length} conectado(s)</div></div><div class="v5-room-manage-actions">${admin?`<button onclick="renomearSalaV5(${arg(r.id)})">✎ Renomear</button>`:''}${owner?`<button onclick="privacidadeSalaV5(${arg(r.id)})">${r.privada?'🔓 Pública':'🔒 Privada'}</button>${r.afk?'':`<button onclick="apagarSalaV5(${arg(r.id)})">🗑 Excluir</button>`}`:''}</div></div>`}).join('')||'<div class="room-empty">Nenhuma sala.</div>'}
 window.copiarConviteV5=async()=>{if(!fixedRoomKey){mostrarToast('Entre em uma sala primeiro');return}const url=new URL(location.href);url.searchParams.set('room',fixedRoomKey);try{await navigator.clipboard.writeText(url.toString());mostrarToast('Link de convite copiado')}catch(_){prompt('Copie o link:',url.toString())}};
 
 function v5OpenUserContext(e,uid,nome){
   if(uid===auth.currentUser?.uid)return;const menu=document.getElementById('v5UserContext'),cfg=v5UserCfg(uid),meta=v5CurrentMeta(),target=v5CurrentUsers.find(u=>u.uid===uid),canAdmin=v5IsOwner(meta)&&uid!==meta.createdBy,isTargetAdmin=(meta?.admins||[]).includes(uid);
-  menu.innerHTML=`<h4>${escaparHtml(nome||target?.nome||'Usuário')}</h4><div class="sub">Ajustes só para você${target?.activityGame?' • 🎮 '+escaparHtml(target.activityGame):''}</div><div class="v5-context-row"><button onclick="v5ToggleMuteUser('${v5EscapeAttr(uid)}')">${cfg.muted?'🔇':'🔊'}</button><input type="range" min="0" max="100" value="${Math.round(cfg.volume*100)}" oninput="v5VolumeUser('${v5EscapeAttr(uid)}',this.value)"><span>${Math.round(cfg.volume*100)}%</span></div><button class="v5-context-action" onclick="v5ToggleDeafUser('${v5EscapeAttr(uid)}')">${cfg.deaf?'✅':'⬜'} Ignorar voz + transmissão deste usuário</button>${canAdmin?`<button class="v5-context-action admin" onclick="v5ToggleAdminUser('${v5EscapeAttr(uid)}')">${isTargetAdmin?'🛡 Remover administrador':'🛡 Tornar administrador'}</button>`:''}`;
+  menu.innerHTML=`<h4>${escaparHtml(nome||target?.nome||'Usuário')}</h4><div class="sub">Ajustes só para você${target?.activityGame?' • 🎮 '+escaparHtml(target.activityGame):''}</div><div class="v5-context-row"><button onclick="v5ToggleMuteUser(${arg(uid)})">${cfg.muted?'🔇':'🔊'}</button><input type="range" min="0" max="100" value="${Math.round(cfg.volume*100)}" oninput="v5VolumeUser(${arg(uid)},this.value)"><span>${Math.round(cfg.volume*100)}%</span></div><button class="v5-context-action" onclick="v5ToggleDeafUser(${arg(uid)})">${cfg.deaf?'✅':'⬜'} Ignorar voz + transmissão deste usuário</button>${canAdmin?`<button class="v5-context-action admin" onclick="v5ToggleAdminUser(${arg(uid)})">${isTargetAdmin?'🛡 Remover administrador':'🛡 Tornar administrador'}</button>`:''}`;
   let x=e.clientX+7,y=e.clientY+7,w=270,h=190;if(x+w>innerWidth-10)x=innerWidth-w-10;if(y+h>innerHeight-10)y=innerHeight-h-10;menu.style.left=Math.max(10,x)+'px';menu.style.top=Math.max(10,y)+'px';menu.classList.add('show')
 }
 window.v5VolumeUser=(uid,v)=>{const c=v5UserCfg(uid);c.volume=Number(v)/100;v5ApplyUserAudio(uid);const menu=document.getElementById('v5UserContext');menu.querySelector('.v5-context-row span').textContent=v+'%'};
