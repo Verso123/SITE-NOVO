@@ -743,6 +743,7 @@ tr.comentario td {
 td img[hidden]{display:none}
 
 </style>
+<link rel="stylesheet" href="./responsivo.css">
 </head>
 <body>
 <header>
@@ -750,6 +751,7 @@ td img[hidden]{display:none}
   <div class="header-right">
     <a class="btn-header" href="todos.html">🎮 Meus Jogos</a>
     <a class="btn-header" href="voz.html">🎧 Voz e Chat</a>
+    <a class="btn-header" href="amigos.html">👥 Amigos</a>
     <a class="btn-header" href="inicio.html">← Voltar</a>
   </div>
 </header>
@@ -806,6 +808,8 @@ td img[hidden]{display:none}
 </div>
 
 <script type="module">
+import {startSocialPresence} from "./social-presence.js";
+import {coverMarkup, wireCovers} from "./capas.js";
 import {imageURL, hours} from "./ui-utils.js";
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
@@ -835,6 +839,8 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
+startSocialPresence(auth,db);
+
 const $ = id => document.getElementById(id);
 
 // Tudo que vem de outras pessoas passa por aqui antes de ir para a tela.
@@ -867,7 +873,7 @@ const badge = p => {
   const c = {PC:"badge-PC", PlayStation:"badge-PS", Xbox:"badge-Xbox", Nintendo:"badge-Nintendo"}[p];
   return p ? `<span class="badge ${c || ""}">${esc(p)}</span>` : "";
 };
-const capa = j => j.imagem ? `<img src="${esc(imageURL(mini(j.imagem)))}" alt="" loading="lazy">` : "";
+const capa = coverMarkup;
 
 onAuthStateChanged(auth, async user => {
   if (!user) { location.href = "login.html"; return; }
@@ -895,6 +901,8 @@ onAuthStateChanged(auth, async user => {
       ? "Clique em uma pessoa para ver os jogos dela."
       : "Ninguém mais cadastrou jogos ainda.";
 
+    const alvo=new URLSearchParams(location.search).get("uid");
+    if(alvo&&!pessoas.some(p=>p.uid===alvo))$("aviso").textContent="Este jogador ainda não tem jogos visíveis na comunidade.";
     pessoas.forEach(p => {
       const b = document.createElement("button");
       b.className = "pessoa";
@@ -910,6 +918,7 @@ onAuthStateChanged(auth, async user => {
         mostrar();
       };
       $("pessoas").appendChild(b);
+      if(new URLSearchParams(location.search).get("uid")===p.uid)b.click();
     });
   } catch (e) {
     console.error(e);
@@ -968,10 +977,11 @@ function mostrar() {
       <td>${esc(j.horas || "—")}</td>
       <td><div class="nota-wrap"><span class="estrelas">${temNota(j) ? estrelas(j.nota) : ""}</span><span class="nota-num">${temNota(j) ? esc(j.nota) : "—"}</span></div></td>
       <td>${esc(j.data || "—")}</td>
-      <td>${esc(j.platina)}</td>
+      <td>${j.platina ? "🏆 Sim" : "—"}</td>
     </tr>
     <tr class="comentario" hidden><td colspan="8">${esc(j.review || "Sem comentário cadastrado.")}</td></tr>`).join("")
     : '<tr><td colspan="8"><div class="estado">Nenhum jogo encontrado.</div></td></tr>';
+  wireCovers(document.getElementById("perfil"));
 }
 
 $("tbody").onclick = e => {
