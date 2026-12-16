@@ -264,6 +264,21 @@ tr.comentario td {
   font-size: 14px;
 }
 
+/* ZERANDO AGORA */
+
+.zerando { margin: 20px 20px 0; }
+.zerando h2 { font-size: 15px; margin-bottom: 10px; color: #4ade80; }
+.zerando-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+.zerando-card { display: flex; gap: 14px; align-items: center; background: linear-gradient(135deg, #10251a, #151520); border: 1px solid #26583a; border-radius: 12px; padding: 14px; }
+.zerando-card img { width: 80px; height: 80px; object-fit: cover; border-radius: 8px; flex-shrink: 0; }
+.zerando-info { min-width: 0; flex: 1; }
+.zerando-nome { font-weight: 800; font-size: 16px; margin-bottom: 4px; }
+.zerando-meta { font-size: 12px; color: #999; margin-bottom: 8px; }
+.zerando-card .row-btns { justify-content: flex-start; flex-wrap: wrap; }
+.zerando-card button { border: none; border-radius: 5px; cursor: pointer; padding: 6px 10px; font-size: 12px; }
+.btn-zerei { background: #1f6b3d; color: white; font-weight: 700; }
+.zerando-vazio { font-size: 13px; color: #666; border: 1px dashed #2a2a3a; border-radius: 12px; padding: 16px; }
+
 /* MODAL */
 
 .modal-bg {
@@ -760,6 +775,14 @@ tr.comentario td {
     <div class="modal-grid">
 
       <div class="full">
+        <label>Situação</label>
+        <select id="f-status">
+          <option value="zerado">✅ Já zerei</option>
+          <option value="zerando">▶ Zerando agora</option>
+        </select>
+      </div>
+
+      <div class="full">
         <label>Nome do Jogo *</label>
         <input type="text" id="f-nome" placeholder="ex: Elden Ring">
       </div>
@@ -791,9 +814,7 @@ tr.comentario td {
         <select id="f-plataforma">
           <option value="">— Selecione —</option>
           <option>PC</option>
-          <option>PS3</option>
-          <option>PS4</option>
-          <option>PS5</option>
+          <option>PlayStation</option>
           <option>Xbox</option>
         </select>
       </div>
@@ -903,6 +924,11 @@ tr.comentario td {
 
 </header>
 
+<section class="zerando">
+  <h2>▶ Zerando agora</h2>
+  <div class="zerando-lista" id="zerando-lista"></div>
+</section>
+
 <div class="stats-wrap">
 
   <div class="stat">
@@ -967,9 +993,7 @@ tr.comentario td {
   <select id="sel-plataforma" onchange="filtrarPlataforma(this.value)">
     <option value="todas">🎮 Todas</option>
     <option value="PC">PC</option>
-    <option value="PS3">PS3</option>
-    <option value="PS4">PS4</option>
-    <option value="PS5">PS5</option>
+    <option value="PlayStation">PlayStation</option>
     <option value="Xbox">Xbox</option>
   </select>
 
@@ -1150,9 +1174,7 @@ function mapearPlataformasRawg(platforms) {
     const nome = String(bruto).toLowerCase();
 
     if (nome === "pc" && !saida.includes("PC")) saida.push("PC");
-    if (nome.includes("playstation 5") && !saida.includes("PS5")) saida.push("PS5");
-    if (nome.includes("playstation 4") && !saida.includes("PS4")) saida.push("PS4");
-    if (nome.includes("playstation 3") && !saida.includes("PS3")) saida.push("PS3");
+    if (nome.includes("playstation") && !saida.includes("PlayStation")) saida.push("PlayStation");
 
     if (
       (
@@ -1381,6 +1403,13 @@ async function carregarJogos() {
 
     }));
 
+    // Jogos antigos salvos como PS1, PS2, PS3... aparecem como PlayStation.
+    todosJogos.forEach(j => {
+      if (/^(ps ?[1-5]?|play ?[1-5]?|playstation ?[1-5]?)$/i.test(j.plataforma || "")) {
+        j.plataforma = "PlayStation";
+      }
+    });
+
 
     todosJogos.sort(
 
@@ -1393,9 +1422,16 @@ async function carregarJogos() {
     );
 
 
-    renderizar(todosJogos);
+    // Jogos antigos não têm "status", então contam como zerados.
+    const zerados = todosJogos.filter(j => j.status !== "zerando");
 
-    atualizarStats(todosJogos);
+    renderZerando(todosJogos.filter(j => j.status === "zerando"));
+
+    renderizar(zerados);
+
+    atualizarStats(zerados);
+
+    aplicarFiltros();
 
 
   } catch (e) {
@@ -1413,6 +1449,59 @@ async function carregarJogos() {
       </tr>`;
 
   }
+
+}
+
+
+/* ============================================================
+   ZERANDO AGORA
+============================================================ */
+
+function renderZerando(jogos) {
+
+  const lista = document.getElementById("zerando-lista");
+
+  if (!jogos.length) {
+    lista.innerHTML =
+      '<div class="zerando-vazio">Nenhum jogo em andamento. Adicione um jogo e escolha "Zerando agora".</div>';
+    return;
+  }
+
+  lista.innerHTML = jogos.map(j => `
+    <div class="zerando-card" data-id="${escaparHtmlRawg(j.id)}">
+      ${j.imagem ? `<img src="${escaparHtmlRawg(j.imagem)}" alt="">` : ""}
+      <div class="zerando-info">
+        <div class="zerando-nome">${escaparHtmlRawg(j.nome)}</div>
+        <div class="zerando-meta">
+          ${escaparHtmlRawg([j.plataforma, j.horas].filter(Boolean).join(" • "))}
+        </div>
+        <div class="row-btns">
+          <button class="btn-zerei">✅ Zerei!</button>
+          <button class="btn-edit-row">✏️</button>
+          <button class="btn-del-row">🗑️</button>
+        </div>
+      </div>
+    </div>
+  `).join("");
+
+  lista.querySelectorAll(".zerando-card").forEach(card => {
+
+    const jogo = jogos.find(j => j.id === card.dataset.id);
+
+    card.querySelector(".btn-zerei").onclick = e => {
+      editarJogo(e, jogo.id);
+      document.getElementById("f-status").value = "zerado";
+      const hoje = new Date();
+      hoje.setMinutes(hoje.getMinutes() - hoje.getTimezoneOffset());
+      document.getElementById("f-data").value = hoje.toISOString().slice(0, 10);
+      modalStatus("Parabéns! Coloque a nota e as horas e clique em Salvar.", "ok");
+    };
+
+    card.querySelector(".btn-edit-row").onclick = e => editarJogo(e, jogo.id);
+
+    card.querySelector(".btn-del-row").onclick = e => deletarJogo(e, jogo.id, jogo.nome);
+
+  });
 
 }
 
@@ -1680,7 +1769,7 @@ function badgePlataforma(p) {
   }
 
 
-  if (p.includes("PS")) {
+  if (p.includes("PlayStation")) {
 
     return `
       <span class="badge badge-PS">
@@ -2100,6 +2189,9 @@ window.salvarJogo = async function() {
       uid:
         usuarioAtual.uid,
 
+      status:
+        document.getElementById("f-status").value,
+
       nome,
 
       rawgId:
@@ -2260,6 +2352,12 @@ window.editarJogo = function(e, id) {
     "f-nome"
   ).value =
     j.nome || "";
+
+  document.getElementById("f-status").value = j.status || "zerado";
+
+  // Limpa dados que sobraram de uma edição anterior.
+  document.getElementById("f-imagem").value = "";
+  document.getElementById("modal-status").style.display = "none";
 
   document.getElementById("f-rawg-id").value = j.rawgId || "";
   document.getElementById("f-rawg-slug").value = j.rawgSlug || "";
@@ -2863,6 +2961,8 @@ function limparModal() {
 
   );
 
+
+  document.getElementById("f-status").value = "zerado";
 
   document.getElementById(
     "f-genero"
