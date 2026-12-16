@@ -196,10 +196,6 @@ tr.jogo-row:hover {
   background: #1a1a1a;
 }
 
-tr.jogo-row.nota10 {
-  border-left: 3px solid #f59e0b;
-}
-
 td img {
   width: 54px;
   height: 54px;
@@ -745,6 +741,16 @@ tr.comentario td {
 .pessoa .foto img{width:100%;height:100%;object-fit:cover}
 .aviso{margin:30px 20px;text-align:center;color:#888}
 td img[hidden]{display:none}
+
+/* Borda fina na cor da plataforma */
+table { border-collapse: separate; border-spacing: 0 4px; }
+tr[data-plat="PC"] { --cor: #a78bfa; }
+tr[data-plat="PlayStation"] { --cor: #60b4ff; }
+tr[data-plat="Xbox"] { --cor: #4ade80; }
+tr[data-plat="Nintendo"] { --cor: #ff6b6b; }
+tr.jogo-row td { border-top: 1px solid var(--cor, #1e1e1e); border-bottom: 1px solid var(--cor, #1e1e1e); }
+tr.jogo-row td:first-child { border-left: 1px solid var(--cor, #1e1e1e); border-radius: 8px 0 0 8px; }
+tr.jogo-row td:last-child { border-right: 1px solid var(--cor, #1e1e1e); border-radius: 0 8px 8px 0; }
 </style>
 </head>
 <body>
@@ -965,7 +971,7 @@ function mostrar() {
     .sort(ordens[ordem]);
 
   $("tbody").innerHTML = lista.length ? lista.map(j => `
-    <tr class="jogo-row${numero(j.nota) >= 10 ? " nota10" : ""}">
+    <tr class="jogo-row" data-plat="${esc(j.plataforma)}">
       <td>${capa(j)}</td>
       <td style="text-align:left;font-weight:600">${esc(j.nome)}</td>
       <td>${esc(j.genero)}</td>
