@@ -835,6 +835,13 @@ const $ = id => document.getElementById(id);
 // Tudo que vem de outras pessoas passa por aqui antes de ir para a tela.
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));
 
+// Pede uma versão pequena da capa (as originais são muito pesadas).
+function mini(url) {
+  return String(url || "")
+    .replace(/^(https:\/\/media\.rawg\.io\/media\/)(?!resize|crop)/, "$1resize/420/-/")
+    .replace(/^(https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/)(?=v\d)/, "$1w_200,c_limit,q_auto,f_auto/");
+}
+
 let pessoas = [];
 let atual = null;
 
@@ -851,7 +858,7 @@ const badge = p => {
   const c = {PC:"badge-PC", PlayStation:"badge-PS", Xbox:"badge-Xbox", Nintendo:"badge-Nintendo"}[p];
   return p ? `<span class="badge ${c || ""}">${esc(p)}</span>` : "";
 };
-const capa = j => j.imagem ? `<img src="${esc(j.imagem)}" alt="" loading="lazy">` : "";
+const capa = j => j.imagem ? `<img src="${esc(mini(j.imagem))}" alt="" loading="lazy">` : "";
 
 onAuthStateChanged(auth, async user => {
   if (!user) { location.href = "login.html"; return; }
