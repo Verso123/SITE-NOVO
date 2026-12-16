@@ -323,6 +323,7 @@
 
 <!-- Firebase SDK -->
 <script type="module">
+import {esc, arg, imageURL, hours} from "./ui-utils.js";
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
   import {
     getFirestore, collection, addDoc, getDocs, updateDoc, deleteDoc, doc, orderBy, query
@@ -379,6 +380,8 @@
       const notaRaw = document.getElementById("f-nota").value;
       const dataRaw = document.getElementById("f-data").value;
 
+      if (notaRaw !== "" && (!Number.isFinite(Number(notaRaw)) || Number(notaRaw)<0 || Number(notaRaw)>10)) throw new Error("A nota deve estar entre 0 e 10.");
+      if (imgUrl && !imageURL(imgUrl)) throw new Error("Informe uma URL de imagem HTTP ou HTTPS.");
       const jogo = {
         nome,
         genero: document.getElementById("f-genero").value,
@@ -422,7 +425,7 @@
       renderizarLista(todosJogos);
       atualizarStats(todosJogos);
     } catch (e) {
-      lista.innerHTML = `<div class="loading" style="color:#f87171">Erro ao carregar: ${e.message}</div>`;
+      lista.innerHTML = `<div class="loading" style="color:#f87171">Erro ao carregar: ${esc(e.message)}</div>`;
     }
   }
 
@@ -434,15 +437,15 @@
     }
     lista.innerHTML = jogos.map(j => `
       <div class="jogo-item">
-        <img src="${j.imagem || 'https://via.placeholder.com/52x52/1a1a3a/7c6af7?text=?'}" onerror="this.src='https://via.placeholder.com/52x52/1a1a3a/7c6af7?text=?'">
+        <img src="${esc(imageURL(j.imagem) || 'https://via.placeholder.com/52x52/1a1a3a/7c6af7?text=?')}" onerror="this.src='https://via.placeholder.com/52x52/1a1a3a/7c6af7?text=?'">
         <div class="info">
-          <div class="nome">${j.nome}</div>
-          <div class="meta">${j.plataforma || ''} · ${j.genero || ''} · ${j.horas || '?'} · ${j.data || ''} ${j.platina ? '🏆' : ''}</div>
+          <div class="nome">${esc(j.nome)}</div>
+          <div class="meta">${esc(j.plataforma || '')} · ${esc(j.genero || '')} · ${esc(j.horas || '?')} · ${esc(j.data || '')} ${j.platina ? '🏆' : ''}</div>
         </div>
-        <div class="nota-badge">${j.nota !== null && j.nota !== undefined ? j.nota : '—'}</div>
+        <div class="nota-badge">${esc(j.nota !== null && j.nota !== undefined ? j.nota : '—')}</div>
         <div class="acoes-item">
-          <button class="btn-edit" onclick="editarJogo('${j.id}')">✏️</button>
-          <button class="btn-del" onclick="deletarJogo('${j.id}', '${j.nome.replace(/'/g,"\\'")}')">🗑️</button>
+          <button class="btn-edit" onclick="editarJogo(${arg(j.id)})">✏️</button>
+          <button class="btn-del" onclick="deletarJogo(${arg(j.id)}, ${arg(j.nome)})">🗑️</button>
         </div>
       </div>
     `).join('');
@@ -460,11 +463,7 @@
     const notas = jogos.filter(j => j.nota !== null && j.nota !== undefined);
     const media = notas.length ? (notas.reduce((s, j) => s + j.nota, 0) / notas.length).toFixed(1) : "—";
     document.getElementById("st-media").textContent = media;
-    const totalH = jogos.reduce((s, j) => {
-      const h = j.horas || "";
-      const n = parseFloat(h.replace(/[^0-9.,]/g, "").replace(",", ".")) || 0;
-      return s + (h.toLowerCase().includes("m") ? n / 60 : n);
-    }, 0);
+    const totalH = jogos.reduce((total,j) => total + hours(j.horas), 0);
     document.getElementById("st-horas").textContent = Math.round(totalH) + "h";
   }
 
