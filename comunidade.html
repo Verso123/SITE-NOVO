@@ -977,7 +977,7 @@ function mostrar() {
       <td>${esc(j.horas || "—")}</td>
       <td><div class="nota-wrap"><span class="estrelas">${temNota(j) ? estrelas(j.nota) : ""}</span><span class="nota-num">${temNota(j) ? esc(j.nota) : "—"}</span></div></td>
       <td>${esc(j.data || "—")}</td>
-      <td>${j.platina ? "🏆 Sim" : "—"}</td>
+      <td>${j.platina ? "🏆" : "—"}</td>
     </tr>
     <tr class="comentario" hidden><td colspan="8">${esc(j.review || "Sem comentário cadastrado.")}</td></tr>`).join("")
     : '<tr><td colspan="8"><div class="estado">Nenhum jogo encontrado.</div></td></tr>';
