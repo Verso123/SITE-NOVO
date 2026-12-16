@@ -920,6 +920,7 @@ tr.comentario td {
   <div class="header-right">
 
     <a class="btn-header" href="comunidade.html">👥 Comunidade</a>
+    <a class="btn-header" href="voz.html">🎧 Voz e Chat</a>
 
     <a class="btn-header" href="inicio.html">← Voltar</a>
 
@@ -1069,6 +1070,7 @@ tr.comentario td {
 </div>
 
 <script type="module">
+import {esc, arg, imageURL, hours} from "./ui-utils.js";
 
 import {
   initializeApp
@@ -1246,7 +1248,7 @@ function renderizarResultadosRawg(jogos) {
     const imagem = jogo.imagem || jogo.background_image || "";
     const nome = jogo.nome || jogo.name || "Jogo";
     const imagemHtml = imagem
-      ? `<img src="${escaparHtmlRawg(imagem)}" alt="">`
+      ? `<img src="${esc(imageURL(imagem))}" alt="">`
       : '<div style="width:96px;height:64px;border-radius:7px;background:#16162b;display:flex;align-items:center;justify-content:center;color:#777">🎮</div>';
 
     return `
@@ -1478,7 +1480,7 @@ async function carregarJogos() {
       `<tr>
         <td colspan="9">
           <div class="estado" style="color:#f87171">
-            Erro: ${e.message}
+            Erro: ${esc(e.message)}
           </div>
         </td>
       </tr>`;
@@ -1505,7 +1507,7 @@ function renderAndamento(status, listaId) {
 
   lista.innerHTML = jogos.map(j => `
     <div class="zerando-card" data-id="${escaparHtmlRawg(j.id)}">
-      ${j.imagem ? `<img src="${escaparHtmlRawg(mini(j.imagem))}" alt="" loading="lazy">` : ""}
+      ${j.imagem ? `<img src="${esc(imageURL(mini(j.imagem)))}" alt="" loading="lazy">` : ""}
       <div class="zerando-info">
         <div class="zerando-nome">${escaparHtmlRawg(j.nome)}</div>
         <div class="zerando-meta">
@@ -1628,7 +1630,7 @@ function renderizar(jogos) {
 
 
     const imgSrc =
-      mini(j.imagem) || SEM_CAPA;
+      imageURL(mini(j.imagem)) || SEM_CAPA;
 
 
     const estrelas =
@@ -1637,24 +1639,18 @@ function renderizar(jogos) {
         : "";
 
 
-    const nomeSeguro =
-      String(j.nome || "")
-        .replace(/\\/g, "\\\\")
-        .replace(/'/g, "\\'")
-        .replace(/"/g, "&quot;");
-
 
     return `
 
       <tr
         class="${classe}"
-        onclick="toggleComentario(event, this, '${j.id}')"
+        onclick="toggleComentario(event, this, ${arg(j.id)})"
       >
 
         <td>
 
           <img
-            src="${imgSrc}"
+            src="${esc(imgSrc)}"
             onerror="this.onerror=null;this.src='${SEM_CAPA.replace(/'/g, "%27")}'"
             loading="lazy"
           >
@@ -1664,13 +1660,13 @@ function renderizar(jogos) {
 
         <td style="text-align:left;font-weight:600">
 
-          ${j.nome || ""}
+          ${esc(j.nome || "")}
 
         </td>
 
 
         <td>
-          ${j.genero || ""}
+          ${esc(j.genero || "")}
         </td>
 
 
@@ -1680,7 +1676,7 @@ function renderizar(jogos) {
 
 
         <td>
-          ${j.horas || "—"}
+          ${esc(j.horas || "—")}
         </td>
 
 
@@ -1702,12 +1698,12 @@ function renderizar(jogos) {
 
 
         <td>
-          ${j.data || "—"}
+          ${esc(j.data || "—")}
         </td>
 
 
         <td>
-          ${j.platina || ""}
+          ${esc(j.platina || "")}
         </td>
 
 
@@ -1717,7 +1713,7 @@ function renderizar(jogos) {
 
             <button
               class="btn-edit-row"
-              onclick="editarJogo(event,'${j.id}')"
+              onclick="editarJogo(event,${arg(j.id)})"
             >
               ✏️
             </button>
@@ -1725,7 +1721,7 @@ function renderizar(jogos) {
 
             <button
               class="btn-del-row"
-              onclick="deletarJogo(event,'${j.id}','${nomeSeguro}')"
+              onclick="deletarJogo(event,${arg(j.id)},${arg(j.nome)})"
             >
               🗑️
             </button>
@@ -1802,7 +1798,7 @@ function badgePlataforma(p) {
 
     return `
       <span class="badge badge-PC">
-        ${p}
+        ${esc(p)}
       </span>
     `;
 
@@ -1813,7 +1809,7 @@ function badgePlataforma(p) {
 
     return `
       <span class="badge badge-PS">
-        ${p}
+        ${esc(p)}
       </span>
     `;
 
@@ -1824,7 +1820,7 @@ function badgePlataforma(p) {
 
     return `
       <span class="badge badge-Nintendo">
-        ${p}
+        ${esc(p)}
       </span>
     `;
 
@@ -1835,7 +1831,7 @@ function badgePlataforma(p) {
 
     return `
       <span class="badge badge-Xbox">
-        ${p}
+        ${esc(p)}
       </span>
     `;
 
@@ -1847,7 +1843,7 @@ function badgePlataforma(p) {
       class="badge"
       style="background:#2a2a2a;color:#aaa"
     >
-      ${p}
+      ${esc(p)}
     </span>
   `;
 
@@ -1899,33 +1895,7 @@ function atualizarStats(jogos) {
       : "—";
 
 
-  const totalH = jogos.reduce(
-
-    (s, j) => {
-
-      const h =
-        (j.horas || "").toLowerCase();
-
-
-      const n =
-        parseFloat(
-          h
-            .replace(/[^0-9.,]/g, "")
-            .replace(",", ".")
-        ) || 0;
-
-
-      return s + (
-        h.includes("m")
-          ? n / 60
-          : n
-      );
-
-    },
-
-    0
-
-  );
+  const totalH = jogos.reduce((total,j) => total + hours(j.horas), 0);
 
 
   document.getElementById("st-horas").textContent =
@@ -2234,6 +2204,11 @@ window.salvarJogo = async function() {
         .getElementById("f-nota")
         .value;
 
+
+    if (notaInput !== "" && (!Number.isFinite(Number(notaInput)) || Number(notaInput)<0 || Number(notaInput)>10)) {
+      throw new Error("A nota deve estar entre 0 e 10.");
+    }
+    if (imgUrl && !imageURL(imgUrl)) throw new Error("Informe uma URL de imagem HTTP ou HTTPS.");
 
     const jogo = {
 
@@ -2776,32 +2751,7 @@ window.ordenarHoras =
 
           (a, b) => {
 
-            const ph =
-              v => {
-
-                const texto =
-                  v.toLowerCase();
-
-
-                const n =
-                  parseFloat(
-                    texto
-                      .replace(
-                        /[^0-9.,]/g,
-                        ""
-                      )
-                      .replace(
-                        ",",
-                        "."
-                      )
-                  ) || 0;
-
-
-                return texto.includes("m")
-                  ? n / 60
-                  : n;
-
-              };
+            const ph = hours;
 
 
             return ordem === "maior"
