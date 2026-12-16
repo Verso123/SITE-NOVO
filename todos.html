@@ -936,12 +936,12 @@ tr.comentario td {
 
 </header>
 
-<section class="zerando">
+<section class="zerando" hidden>
   <h2>▶ Zerando agora</h2>
   <div class="zerando-lista" id="zerando-lista"></div>
 </section>
 
-<section class="zerando platinando">
+<section class="zerando platinando" hidden>
   <h2>🏆 Platinando agora</h2>
   <div class="zerando-lista" id="platinando-lista"></div>
 </section>
@@ -1492,12 +1492,8 @@ function renderAndamento(status, listaId) {
 
   const lista = document.getElementById(listaId);
 
-  if (!jogos.length) {
-    lista.innerHTML = platinando
-      ? '<div class="zerando-vazio">Nenhuma platina em andamento. Edite um jogo e escolha "Platinando agora".</div>'
-      : '<div class="zerando-vazio">Nenhum jogo em andamento. Adicione um jogo e escolha "Zerando agora".</div>';
-    return;
-  }
+  // A área só aparece quando existe algum jogo marcado.
+  lista.closest("section").hidden = !jogos.length;
 
   lista.innerHTML = jogos.map(j => `
     <div class="zerando-card" data-id="${escaparHtmlRawg(j.id)}">
