@@ -772,16 +772,22 @@ td img[hidden]{display:none}
   </div>
 
   <div class="acoes">
-    <select id="ordem">
-      <option value="recentes">🕒 Últimos atualizados</option>
-      <option value="az">🔤 A–Z</option>
-      <option value="nota-maior">⭐ Maior nota</option>
-      <option value="nota-menor">⭐ Menor nota</option>
-      <option value="platina">🏆 Platina</option>
-      <option value="horas-maior">⏱ Mais horas</option>
-      <option value="horas-menor">⏱ Menos horas</option>
-      <option value="data-recente">📅 Data recente</option>
-      <option value="data-antiga">📅 Data antiga</option>
+    <button data-ordem="az">🔤 A–Z</button>
+    <select class="ordem">
+      <option value="">⭐ Nota</option>
+      <option value="nota-maior">↓ Maior nota</option>
+      <option value="nota-menor">↑ Menor nota</option>
+    </select>
+    <button data-ordem="platina">🏆 Platina</button>
+    <select class="ordem">
+      <option value="">⏱ Horas</option>
+      <option value="horas-maior">↓ Maior</option>
+      <option value="horas-menor">↑ Menor</option>
+    </select>
+    <select class="ordem">
+      <option value="">📅 Data</option>
+      <option value="data-recente">↓ Recente</option>
+      <option value="data-antiga">↑ Antigo</option>
     </select>
     <select id="plat">
       <option value="">🎮 Todas</option>
@@ -844,6 +850,14 @@ function mini(url) {
 
 let pessoas = [];
 let atual = null;
+let ordem = "recentes";
+
+function estrelas(nota) {
+  const n = Math.min(10, Math.max(0, numero(nota)));
+  const cheias = Math.floor(n / 2);
+  const meia = (n % 2) >= 1 ? 1 : 0;
+  return "★".repeat(cheias) + (meia ? "½" : "") + "☆".repeat(Math.max(0, 5 - cheias - meia));
+}
 
 const numero = v => parseFloat(String(v ?? "").replace(",", ".")) || 0;
 const temNota = j => j.nota !== null && j.nota !== undefined && j.nota !== "";
@@ -895,7 +909,7 @@ onAuthStateChanged(auth, async user => {
         atual = p;
         $("aviso").hidden = true;
         $("perfil").hidden = false;
-        $("ordem").value = "recentes";
+        ordem = "recentes";
         $("plat").value = "";
         $("busca").value = "";
         mostrar();
@@ -948,7 +962,7 @@ function mostrar() {
   };
   const lista = zerados
     .filter(j => (!plat || j.plataforma === plat) && String(j.nome || "").toLowerCase().includes(busca))
-    .sort(ordens[$("ordem").value]);
+    .sort(ordens[ordem]);
 
   $("tbody").innerHTML = lista.length ? lista.map(j => `
     <tr class="jogo-row${numero(j.nota) >= 10 ? " nota10" : ""}">
@@ -957,7 +971,7 @@ function mostrar() {
       <td>${esc(j.genero)}</td>
       <td>${badge(j.plataforma)}</td>
       <td>${esc(j.horas || "—")}</td>
-      <td><span class="nota-num">${temNota(j) ? "★ " + esc(j.nota) : "—"}</span></td>
+      <td><div class="nota-wrap"><span class="estrelas">${temNota(j) ? estrelas(j.nota) : ""}</span><span class="nota-num">${temNota(j) ? esc(j.nota) : "—"}</span></div></td>
       <td>${esc(j.data || "—")}</td>
       <td>${esc(j.platina)}</td>
     </tr>
@@ -969,7 +983,16 @@ $("tbody").onclick = e => {
   const linha = e.target.closest("tr.jogo-row");
   if (linha) linha.nextElementSibling.hidden = !linha.nextElementSibling.hidden;
 };
-$("ordem").onchange = mostrar;
+document.querySelectorAll("[data-ordem]").forEach(b => b.onclick = () => {
+  ordem = b.dataset.ordem;
+  mostrar();
+});
+document.querySelectorAll("select.ordem").forEach(s => s.onchange = () => {
+  if (!s.value) return;
+  ordem = s.value;
+  s.value = "";
+  mostrar();
+});
 $("plat").onchange = mostrar;
 $("busca").oninput = mostrar;
 </script>
