@@ -737,6 +737,7 @@ tr.comentario td {
 }
 
 </style>
+<link rel="stylesheet" href="./responsivo.css">
 </head>
 
 <body>
@@ -921,6 +922,7 @@ tr.comentario td {
 
     <a class="btn-header" href="comunidade.html">👥 Comunidade</a>
     <a class="btn-header" href="voz.html">🎧 Voz e Chat</a>
+    <a class="btn-header" href="amigos.html">👥 Amigos</a>
 
     <a class="btn-header" href="inicio.html">← Voltar</a>
 
@@ -1070,6 +1072,8 @@ tr.comentario td {
 </div>
 
 <script type="module">
+import {startSocialPresence} from "./social-presence.js";
+import {coverMarkup, wireCovers, coverURL} from "./capas.js";
 import {esc, arg, imageURL, hours} from "./ui-utils.js";
 
 import {
@@ -1130,6 +1134,8 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 
 const db = getFirestore(app);
+startSocialPresence(auth,db);
+
 
 
 const SEM_CAPA = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='54' height='54'%3E%3Crect width='54' height='54' fill='%231a1a2e'/%3E%3C/svg%3E";
@@ -1507,7 +1513,7 @@ function renderAndamento(status, listaId) {
 
   lista.innerHTML = jogos.map(j => `
     <div class="zerando-card" data-id="${escaparHtmlRawg(j.id)}">
-      ${j.imagem ? `<img src="${esc(imageURL(mini(j.imagem)))}" alt="" loading="lazy">` : ""}
+      ${coverMarkup(j)}
       <div class="zerando-info">
         <div class="zerando-nome">${escaparHtmlRawg(j.nome)}</div>
         <div class="zerando-meta">
@@ -1521,6 +1527,8 @@ function renderAndamento(status, listaId) {
       </div>
     </div>
   `).join("");
+
+  wireCovers(lista);
 
   lista.querySelectorAll(".zerando-card").forEach(card => {
 
@@ -1629,8 +1637,6 @@ function renderizar(jogos) {
       badgePlataforma(j.plataforma || "");
 
 
-    const imgSrc =
-      imageURL(mini(j.imagem)) || SEM_CAPA;
 
 
     const estrelas =
@@ -1649,11 +1655,7 @@ function renderizar(jogos) {
 
         <td>
 
-          <img
-            src="${esc(imgSrc)}"
-            onerror="this.onerror=null;this.src='${SEM_CAPA.replace(/'/g, "%27")}'"
-            loading="lazy"
-          >
+          ${coverMarkup(j)}
 
         </td>
 
@@ -1703,7 +1705,7 @@ function renderizar(jogos) {
 
 
         <td>
-          ${esc(j.platina || "")}
+          ${j.platina ? "🏆 Sim" : "—"}
         </td>
 
 
@@ -1737,7 +1739,8 @@ function renderizar(jogos) {
   }).join("");
 
 
-  window._reviews = {};
+  wireCovers(tbody);
+  window._reviews = Object.create(null);
 
 
   jogos.forEach(j => {
@@ -2208,7 +2211,8 @@ window.salvarJogo = async function() {
     if (notaInput !== "" && (!Number.isFinite(Number(notaInput)) || Number(notaInput)<0 || Number(notaInput)>10)) {
       throw new Error("A nota deve estar entre 0 e 10.");
     }
-    if (imgUrl && !imageURL(imgUrl)) throw new Error("Informe uma URL de imagem HTTP ou HTTPS.");
+    if (imgUrl && !coverURL(imgUrl)) throw new Error("Informe uma URL de imagem válida ou envie um arquivo.");
+    if (imgUrl) imgUrl=coverURL(imgUrl);
 
     const jogo = {
 
@@ -2559,7 +2563,7 @@ function linhasVisiveis() {
       !r.classList.contains(
         "comentario"
       ) &&
-      r.style.display !== "none"
+      r.style.display !== "none" && r.cells.length >= 8
   );
 
 }
