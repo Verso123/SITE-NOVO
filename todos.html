@@ -220,15 +220,21 @@ td img {
 }
 
 .badge-PC {
+  background: #2a1a5c;
+  color: #a78bfa;
+  border: 1px solid #4a3a8c;
+}
+
+.badge-PS {
   background: #1a3a5c;
   color: #60b4ff;
   border: 1px solid #2a5a8c;
 }
 
-.badge-PS {
-  background: #2a1a5c;
-  color: #a78bfa;
-  border: 1px solid #4a3a8c;
+.badge-Nintendo {
+  background: #4a1418;
+  color: #ff7b7b;
+  border: 1px solid #8c2a30;
 }
 
 .badge-Xbox {
@@ -816,6 +822,7 @@ tr.comentario td {
           <option>PC</option>
           <option>PlayStation</option>
           <option>Xbox</option>
+          <option>Nintendo</option>
         </select>
       </div>
 
@@ -995,6 +1002,7 @@ tr.comentario td {
     <option value="PC">PC</option>
     <option value="PlayStation">PlayStation</option>
     <option value="Xbox">Xbox</option>
+    <option value="Nintendo">Nintendo</option>
   </select>
 
   <input
@@ -1188,6 +1196,13 @@ function mapearPlataformasRawg(platforms) {
       saida.push("Xbox");
     }
   });
+
+  if ((platforms || []).some(item => {
+    const n = String(typeof item === "string" ? item : (item?.platform?.name || item?.name || "")).toLowerCase();
+    return /nintendo|wii|game ?boy|gamecube|^s?nes$/.test(n);
+  })) {
+    saida.push("Nintendo");
+  }
 
   return saida;
 }
@@ -1773,6 +1788,17 @@ function badgePlataforma(p) {
 
     return `
       <span class="badge badge-PS">
+        ${p}
+      </span>
+    `;
+
+  }
+
+
+  if (p.includes("Nintendo")) {
+
+    return `
+      <span class="badge badge-Nintendo">
         ${p}
       </span>
     `;
