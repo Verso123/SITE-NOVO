@@ -744,6 +744,9 @@ td img[hidden]{display:none}
 
 </style>
 <link rel="stylesheet" href="./responsivo.css">
+<script src="./tema.js"></script>
+<link rel="stylesheet" href="./tema.css">
+<link rel="stylesheet" href="./amigos.css?v=3">
 </head>
 <body>
 <header>
@@ -751,11 +754,15 @@ td img[hidden]{display:none}
   <div class="header-right">
     <a class="btn-header" href="todos.html">🎮 Meus Jogos</a>
     <a class="btn-header" href="voz.html">🎧 Voz e Chat</a>
-    <a class="btn-header" href="amigos.html">👥 Amigos</a>
-    <a class="btn-header" href="inicio.html">← Voltar</a>
+    <a class="btn-header" href="perfil.html">👤 Meu perfil</a>
   </div>
 </header>
 
+<nav class="community-switcher" role="tablist" aria-label="Áreas da comunidade">
+  <button id="tab-community-games" type="button" role="tab" aria-selected="true" aria-controls="community-games" data-community-view="games">🎮 Jogos dos amigos</button>
+  <button id="tab-community-friends" type="button" role="tab" aria-selected="false" aria-controls="community-social" data-community-view="friends">👥 Amigos e mensagens</button>
+</nav>
+<section id="community-games" class="community-view" role="tabpanel" aria-labelledby="tab-community-games">
 <div class="pessoas" id="pessoas"></div>
 <div class="aviso" id="aviso">Carregando...</div>
 
@@ -807,13 +814,47 @@ td img[hidden]{display:none}
   </div>
 </div>
 
+</section>
+<section id="community-social" class="community-view" role="tabpanel" aria-labelledby="tab-community-friends" hidden>
+  <div class="wrap">
+  
+  <div id="feedback" class="feedback" role="status" aria-live="polite" hidden></div>
+  <div class="tabs" role="group" aria-label="Amizades">
+    <button class="tab selected" type="button" aria-pressed="true" data-tab="friends">Meus amigos <span id="friends-count">0</span></button>
+    <button class="tab" type="button" aria-pressed="false" data-tab="requests">Solicitações <span id="requests-count">0</span></button>
+    <button class="tab" type="button" aria-pressed="false" data-tab="find">Encontrar</button>
+    <button class="tab" type="button" aria-pressed="false" data-tab="blocked">Bloqueados</button>
+  </div>
+  <div class="workspace">
+    <section id="people-panel" class="panel people" aria-label="Lista de jogadores">
+      <div id="search-box" hidden>
+        <form id="search-form"><label for="search">Nome do jogador</label><div class="search-line"><input id="search" maxlength="80" placeholder="Digite o começo do nome" autocomplete="off" required><button class="primary" type="submit">Buscar</button></div></form>
+      </div>
+      <h2 id="section-title">Meus amigos</h2>
+      <div id="people-list" class="people-list"><p class="empty">Carregando amizades...</p></div>
+    </section>
+    <section id="chat-panel" class="panel chat" aria-label="Mensagens privadas">
+      <div id="chat-empty" class="chat-empty"><div class="chat-symbol">💬</div><h2>Mensagens privadas</h2><p>Escolha um amigo para começar a conversar.</p></div>
+      <div id="chat-open" class="chat-open" hidden>
+        <div class="chat-header"><button id="close-chat" class="icon-button" type="button" aria-label="Voltar à lista">←</button><div class="chat-person" id="chat-person"></div><button id="invite" type="button" class="icon-button" title="Convidar para voz">🎧</button></div>
+        <div id="messages" class="messages" role="log" aria-live="polite" aria-label="Mensagens"></div>
+        <form id="message-form" class="composer"><label class="sr-only" for="message-input">Mensagem</label><textarea id="message-input" maxlength="1000" rows="1" placeholder="Escreva uma mensagem..." required></textarea><button class="primary" type="submit" id="send">Enviar</button></form>
+      </div>
+    </section>
+  </div>
+  <dialog id="invite-dialog"><form method="dialog" class="dialog-body"><h2>Convidar para voz</h2><p>Escolha a sala. Salas privadas continuam exigindo o PIN.</p><label for="invite-room">Sala</label><select id="invite-room"><option value="">Lobby de voz</option></select><div id="invite-status" role="status"></div><div class="dialog-actions"><button value="cancel" type="submit">Cancelar</button><button class="primary" value="send" type="submit" id="confirm-invite">Enviar convite</button></div></form></dialog>
+  </div>
+</section>
+
 <script type="module">
 import {startSocialPresence} from "./social-presence.js";
+import {initFriends} from "./amigos.js?v=3";
 import {coverMarkup, wireCovers} from "./capas.js";
 import {imageURL, hours} from "./ui-utils.js";
+import {otherMember, validUid} from "./social-core.js";
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-import {getFirestore,collection,getDocs,doc,getDoc} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import {getFirestore,collection,getDocs,doc,getDoc,query,where,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 const firebaseConfig = {
 
@@ -840,6 +881,44 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 startSocialPresence(auth,db);
+const friends = initFriends(auth, db);
+
+const communityTabs = [...document.querySelectorAll("[data-community-view]")];
+let activeCommunityView = null;
+function viewFromURL() {
+  return new URLSearchParams(location.search).get("tab") === "amigos" ? "friends" : "games";
+}
+function showCommunityView(view, updateURL = true) {
+  const isFriends = view === "friends";
+  if (!isFriends && activeCommunityView === "friends") friends.closeChat();
+  activeCommunityView = isFriends ? "friends" : "games";
+  document.getElementById("community-games").hidden = isFriends;
+  document.getElementById("community-social").hidden = !isFriends;
+  communityTabs.forEach(button => {
+    const selected = button.dataset.communityView === activeCommunityView;
+    button.setAttribute("aria-selected", String(selected));
+    button.tabIndex = selected ? 0 : -1;
+  });
+  if (updateURL) {
+    const url = new URL(location.href);
+    if (isFriends) url.searchParams.set("tab", "amigos");
+    else url.searchParams.delete("tab");
+    if (url.href !== location.href) history.pushState(null, "", url);
+  }
+}
+communityTabs.forEach((button, idx) => {
+  button.addEventListener("click", () => showCommunityView(button.dataset.communityView));
+  button.addEventListener("keydown", e => {
+    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
+    e.preventDefault();
+    const next = e.key === "Home" ? 0 : e.key === "End" ? communityTabs.length - 1
+      : (idx + (e.key === "ArrowRight" ? 1 : -1) + communityTabs.length) % communityTabs.length;
+    communityTabs[next].focus();
+    showCommunityView(communityTabs[next].dataset.communityView);
+  });
+});
+window.addEventListener("popstate", () => showCommunityView(viewFromURL(), false));
+showCommunityView(viewFromURL(), false);
 
 const $ = id => document.getElementById(id);
 
@@ -875,60 +954,129 @@ const badge = p => {
 };
 const capa = coverMarkup;
 
-onAuthStateChanged(auth, async user => {
-  if (!user) { location.href = "login.html"; return; }
-  try {
-    const snap = await getDocs(collection(db, "jogos"));
-    const grupos = Object.create(null);
-    snap.docs.forEach(d => {
-      const j = { id: d.id, ...d.data() };
-      if (!j.uid || j.uid === user.uid) return;
-      j.plataforma = plataforma(j.plataforma);
-      (grupos[j.uid] ||= []).push(j);
-    });
+// A comunidade usa a mesma fonte de amizades da página Amigos.
+let pararAmizades = null;
+let sessao = 0;
+let revisao = 0;
 
-    pessoas = await Promise.all(Object.entries(grupos).map(async ([uid, jogos]) => {
-      let p = {};
-      try {
-        const s = await getDoc(doc(db, "usuarios", uid));
-        if (s.exists()) p = s.data();
-      } catch (e) { console.warn(e); }
-      return { uid, jogos, nome: p.nome || "Jogador", foto: p.fotoURL || "" };
-    }));
-    pessoas.sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
-
-    $("aviso").textContent = pessoas.length
-      ? "Clique em uma pessoa para ver os jogos dela."
-      : "Ninguém mais cadastrou jogos ainda.";
-
-    const alvo=new URLSearchParams(location.search).get("uid");
-    if(alvo&&!pessoas.some(p=>p.uid===alvo))$("aviso").textContent="Este jogador ainda não tem jogos visíveis na comunidade.";
-    pessoas.forEach(p => {
-      const b = document.createElement("button");
-      b.className = "pessoa";
-      b.innerHTML = `<span class="foto">${p.foto ? `<img src="${esc(imageURL(p.foto))}" alt="">` : esc(p.nome[0].toUpperCase())}</span>${esc(p.nome)}`;
-      b.onclick = () => {
-        document.querySelectorAll(".pessoa").forEach(x => x.classList.toggle("ativa", x === b));
-        atual = p;
-        $("aviso").hidden = true;
-        $("perfil").hidden = false;
-        ordem = "recentes";
-        $("plat").value = "";
-        $("busca").value = "";
-        mostrar();
-      };
-      $("pessoas").appendChild(b);
-      if(new URLSearchParams(location.search).get("uid")===p.uid)b.click();
-    });
-  } catch (e) {
-    console.error(e);
-    $("aviso").textContent = e.code === "permission-denied"
-      ? "Sem permissão para ver as outras listas. Falta ajustar as regras do Firestore."
-      : "Erro ao carregar: " + e.message;
+function limparComunidade(mensagem) {
+  pessoas = [];
+  atual = null;
+  $("pessoas").replaceChildren();
+  $("perfil").hidden = true;
+  $("tbody").replaceChildren();
+  for (const status of ["zerando", "platinando"]) {
+    $("sec-" + status).querySelector(".zerando-lista").replaceChildren();
   }
+  $("aviso").hidden = false;
+  $("aviso").textContent = mensagem;
+}
+
+async function carregarAmigo(uid) {
+  // Consulta só os jogos do amigo, nunca a coleção inteira de jogadores.
+  const [snap, perfil] = await Promise.all([
+    getDocs(query(collection(db, "jogos"), where("uid", "==", uid))),
+    getDoc(doc(db, "socialProfiles", uid)).catch(e => {
+      console.warn("Perfil social indisponível:", e.code || e.message);
+      return null;
+    })
+  ]);
+  const p = perfil?.exists() ? perfil.data() : {};
+  const jogos = snap.docs.map(d => ({ ...d.data(), id: d.id }))
+    .filter(j => j.uid === uid)
+    .map(j => ({ ...j, plataforma: plataforma(j.plataforma) }));
+  return { uid, jogos, nome: String(p.nome || "Jogador").trim() || "Jogador", foto: imageURL(p.fotoURL) };
+}
+
+onAuthStateChanged(auth, user => {
+  pararAmizades?.();
+  pararAmizades = null;
+  const minhaSessao = ++sessao;
+  revisao++;
+  limparComunidade("Carregando seus amigos...");
+  if (!user) { location.replace("login.html"); return; }
+
+  let ultimaLista = null;
+  let alvo = new URLSearchParams(location.search).get("uid");
+  pararAmizades = onSnapshot(
+    query(collection(db, "socialPairs"), where("members", "array-contains", user.uid)),
+    { includeMetadataChanges: true },
+    async snap => {
+      if (minhaSessao !== sessao) return;
+      // Não usa uma relação antiga do cache como confirmação da amizade.
+      if (snap.metadata.fromCache) {
+        ultimaLista = null;
+        revisao++;
+        limparComunidade("Aguardando conexão para confirmar seus amigos...");
+        return;
+      }
+
+      const amigos = [...new Set(snap.docs.map(d => d.data())
+        .filter(p => p.status === "accepted" && Array.isArray(p.members)
+          && p.members.length === 2 && p.members.includes(user.uid))
+        .map(p => otherMember(p, user.uid))
+        .filter(uid => validUid(uid) && uid !== user.uid))].sort();
+      const assinatura = JSON.stringify(amigos);
+      if (assinatura === ultimaLista) return;
+      ultimaLista = assinatura;
+      const minhaRevisao = ++revisao;
+      limparComunidade("Carregando jogos dos seus amigos...");
+
+      if (!amigos.length) {
+        $("aviso").textContent = "Você ainda não tem amigos. Use Amigos e mensagens para adicionar jogadores.";
+        return;
+      }
+
+      try {
+        const lista = await Promise.all(amigos.map(carregarAmigo));
+        if (minhaSessao !== sessao || minhaRevisao !== revisao) return;
+        pessoas = lista.sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
+        $("aviso").textContent = alvo && !amigos.includes(alvo)
+          ? "Este jogador não é seu amigo. Selecione um amigo para ver os jogos."
+          : "Selecione um amigo para ver os jogos dele.";
+
+        pessoas.forEach(p => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "pessoa";
+          b.innerHTML = `<span class="foto">${p.foto ? `<img src="${esc(p.foto)}" alt="">` : esc(p.nome[0].toUpperCase())}</span>${esc(p.nome)}`;
+          b.onclick = () => {
+            if (minhaSessao !== sessao || minhaRevisao !== revisao || !pessoas.includes(p)) return;
+            document.querySelectorAll(".pessoa").forEach(x => x.classList.toggle("ativa", x === b));
+            atual = p;
+            alvo = p.uid;
+            $("aviso").hidden = true;
+            $("perfil").hidden = false;
+            ordem = "recentes";
+            $("plat").value = "";
+            $("busca").value = "";
+            mostrar();
+          };
+          $("pessoas").appendChild(b);
+          if (alvo === p.uid) b.click();
+        });
+      } catch (e) {
+        if (minhaSessao !== sessao || minhaRevisao !== revisao) return;
+        console.error(e);
+        ultimaLista = null;
+        limparComunidade(e.code === "permission-denied"
+          ? "Sem permissão para ver os jogos dos amigos. Verifique as regras do Firestore."
+          : "Não foi possível carregar os jogos dos amigos. Atualize a página para tentar novamente.");
+      }
+    },
+    e => {
+      if (minhaSessao !== sessao) return;
+      revisao++;
+      console.error(e);
+      limparComunidade(e.code === "permission-denied"
+        ? "Não foi possível consultar suas amizades. Verifique as regras sociais do Firestore."
+        : "Não foi possível confirmar suas amizades. Atualize a página para tentar novamente.");
+    }
+  );
 });
 
 function mostrar() {
+  if (!atual) return;
   for (const status of ["zerando", "platinando"]) {
     const sec = $("sec-" + status);
     const lista = atual.jogos.filter(j => j.status === status);
