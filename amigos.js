@@ -1,17 +1,11 @@
-import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-import {getFirestore,collection,doc,updateDoc,deleteDoc,addDoc,writeBatch,query,where,orderBy,startAt,endAt,limit,onSnapshot,getDocs,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import {onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import {collection,doc,updateDoc,deleteDoc,addDoc,writeBatch,query,where,orderBy,startAt,endAt,limit,onSnapshot,getDocs,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import {pairKey,pairMembers,otherMember,nameKey,presence,timestampMS,validUid} from './social-core.js';
-import {startSocialPresence} from './social-presence.js';
 import {setAvatar} from './ui-utils.js';
 
-const app=initializeApp({
-  apiKey:'AIzaSyAaIxroCAMOvDxg5aLUr2P8jweygemm1uM',authDomain:'lista-de-jogos-f1874.firebaseapp.com',
-  projectId:'lista-de-jogos-f1874',storageBucket:'lista-de-jogos-f1874.firebasestorage.app',
-  messagingSenderId:'692334284655',appId:'1:692334284655:web:a55db647b5f8b39d00a29a'
-});
-const auth=getAuth(app),db=getFirestore(app);
-startSocialPresence(auth,db);
+export function initFriends(auth, db) {
+const root=document.getElementById('community-social');
+if(!root)throw new Error('Área de amizades não encontrada.');
 const $=id=>document.getElementById(id);
 const names={friends:'Meus amigos',requests:'Solicitações',find:'Encontrar jogadores',blocked:'Bloqueados'};
 let me=null,tab='friends',pairs=new Map(),blocks=new Set(),profiles=new Map(),profileSubs=new Map();
@@ -233,9 +227,9 @@ $('invite-dialog').addEventListener('close',async()=>{
   try{await sendMessage(c,id?'🎧 Convite para '+selected.textContent:'🎧 Convite para o lobby de voz.','invite',id);feedback('Convite enviado.');}
   catch(e){alert(readableError(e));}
 });
-document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{
+root.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{
   tab=b.dataset.tab;
-  document.querySelectorAll('[data-tab]').forEach(x=>{x.classList.toggle('selected',x===b);x.setAttribute('aria-selected',String(x===b));});
+  root.querySelectorAll('[data-tab]').forEach(x=>{x.classList.toggle('selected',x===b);x.setAttribute('aria-pressed',String(x===b));});
   renderPeople();
 }));
 $('search-form').addEventListener('submit',async e=>{
@@ -256,7 +250,7 @@ function clearSession(){
 const failure=e=>{feedback('Não foi possível carregar as amizades. Publique primeiro as regras sociais do Firestore. ('+(e.code||'erro')+')',true,true);renderPeople();};
 onAuthStateChanged(auth,u=>{
   clearSession();
-  if(!u){location.replace('login.html');return;}
+  if(!u){renderPeople();return;}
   me=u;
   unsubPairs=onSnapshot(query(collection(db,'socialPairs'),where('members','array-contains',u.uid)),s=>{
     pairs=new Map(s.docs.map(d=>[d.id,d.data()]));pairsReady=true;syncProfiles();checkChat();renderPeople();
@@ -266,3 +260,5 @@ onAuthStateChanged(auth,u=>{
   },failure);
 });
 setInterval(()=>{if(me)renderPeople();},30000);
+return {closeChat};
+}
