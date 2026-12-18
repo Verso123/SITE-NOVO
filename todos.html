@@ -738,6 +738,8 @@ tr.comentario td {
 
 </style>
 <link rel="stylesheet" href="./responsivo.css">
+<script src="./tema.js"></script>
+<link rel="stylesheet" href="./tema.css">
 </head>
 
 <body>
@@ -759,7 +761,7 @@ tr.comentario td {
     <div class="rawg-box">
       <div class="rawg-head">
         <strong>🎮 Buscar jogo automaticamente</strong>
-        <span style="font-size:11px;color:#4ade80;font-weight:700">● Biblioteca via servidor seguro</span>
+        <span style="font-size:11px;color:var(--mj-inline-text-4ade80-157237,#4ade80);font-weight:700">● Biblioteca via servidor seguro</span>
       </div>
 
       <div class="rawg-search-row">
@@ -922,9 +924,8 @@ tr.comentario td {
 
     <a class="btn-header" href="comunidade.html">👥 Comunidade</a>
     <a class="btn-header" href="voz.html">🎧 Voz e Chat</a>
-    <a class="btn-header" href="amigos.html">👥 Amigos</a>
 
-    <a class="btn-header" href="inicio.html">← Voltar</a>
+    <a class="btn-header" href="perfil.html">👤 Meu perfil</a>
 
     <div class="user-info">
       Olá, <strong id="nome-usuario">...</strong>
@@ -1255,7 +1256,7 @@ function renderizarResultadosRawg(jogos) {
     const nome = jogo.nome || jogo.name || "Jogo";
     const imagemHtml = imagem
       ? `<img src="${esc(imageURL(imagem))}" alt="">`
-      : '<div style="width:96px;height:64px;border-radius:7px;background:#16162b;display:flex;align-items:center;justify-content:center;color:#777">🎮</div>';
+      : '<div style="width:96px;height:64px;border-radius:7px;background:var(--mj-inline-bg-16162b-efeff5,#16162b);display:flex;align-items:center;justify-content:center;color:var(--mj-inline-text-777-4d4a5f,#777)">🎮</div>';
 
     return `
       <div class="rawg-result" onclick="selecionarJogoRawg(${Number(jogo.id)})">
@@ -1485,7 +1486,7 @@ async function carregarJogos() {
 
       `<tr>
         <td colspan="9">
-          <div class="estado" style="color:#f87171">
+          <div class="estado" style="color:var(--mj-inline-text-f87171-8e1212,#f87171)">
             Erro: ${esc(e.message)}
           </div>
         </td>
@@ -1582,10 +1583,7 @@ function renderizar(jogos) {
 
             <button
               onclick="abrirModal()"
-              style="
-                background:#7c6af7;
-                color:white;
-                border:none;
+              style="background:var(--mj-inline-bg-7c6af7-2c18b4,#7c6af7);color:var(--mj-inline-text-white-ffffff,white);border:none;
                 padding:10px 20px;
                 border-radius:8px;
                 cursor:pointer;
@@ -1844,7 +1842,7 @@ function badgePlataforma(p) {
   return `
     <span
       class="badge"
-      style="background:#2a2a2a;color:#aaa"
+      style="background:var(--mj-inline-bg-2a2a2a-f0f0f3,#2a2a2a);color:var(--mj-inline-text-aaa-3d3b4b,#aaa)"
     >
       ${esc(p)}
     </span>
