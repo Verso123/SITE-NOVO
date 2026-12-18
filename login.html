@@ -113,6 +113,8 @@
     .forgot a { color: #7c6af7; cursor: pointer; text-decoration: none; }
     .forgot a:hover { text-decoration: underline; }
   </style>
+<script src="./tema.js"></script>
+<link rel="stylesheet" href="./tema.css">
 </head>
 <body>
 <div class="container">
@@ -197,7 +199,7 @@
     if (!email || !senha) { msg("Preencha e-mail e senha.", "err"); return; }
     try {
       await signInWithEmailAndPassword(auth, email, senha);
-      window.location.href = "inicio.html";
+      window.location.replace("todos.html");
     } catch (e) {
       const erros = {
         "auth/user-not-found": "Usuário não encontrado.",
@@ -221,7 +223,7 @@
       const cred = await createUserWithEmailAndPassword(auth, email, senha);
       await updateProfile(cred.user, { displayName: nome });
       msg("✅ Conta criada! Entrando...", "ok");
-      setTimeout(() => window.location.href = "inicio.html", 1200);
+      setTimeout(() => window.location.replace("todos.html"), 1200);
     } catch (e) {
       const erros = {
         "auth/email-already-in-use": "Este e-mail já está cadastrado.",
