@@ -194,6 +194,8 @@
       .stats-bar { gap: 8px; }
     }
   </style>
+<script src="./tema.js"></script>
+<link rel="stylesheet" href="./tema.css">
 </head>
 <body>
 
@@ -425,7 +427,7 @@ import {esc, arg, imageURL, hours} from "./ui-utils.js";
       renderizarLista(todosJogos);
       atualizarStats(todosJogos);
     } catch (e) {
-      lista.innerHTML = `<div class="loading" style="color:#f87171">Erro ao carregar: ${esc(e.message)}</div>`;
+      lista.innerHTML = `<div class="loading" style="color:var(--mj-inline-text-f87171-8e1212,#f87171)">Erro ao carregar: ${esc(e.message)}</div>`;
     }
   }
 
