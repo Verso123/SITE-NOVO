@@ -207,11 +207,13 @@ header{
 @media(max-width:900px){.v5-shortcuts{display:none}.v5-top-actions{gap:4px}.mini-top-btn{padding:5px 6px}.v5-media-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:650px){.v5-media-grid{grid-template-columns:1fr}.v5-media-toolbar span{display:none}.sound-grid{grid-template-columns:1fr}.v5-room-manage-item{grid-template-columns:1fr}}
 
-</style></head><body>
+</style><script src="./tema.js"></script>
+<link rel="stylesheet" href="./tema.css">
+</head><body>
 <header>
   <div class="header-brand">🎧 <span>Meu Espaço Voice</span></div>
   <div class="header-actions">
-    <a class="back-link" href="inicio.html">← Início</a>
+    <a class="back-link" href="todos.html">← Meus Jogos</a>
   </div>
 </header>
 <main class="app"><section class="panel" id="lobby">
@@ -221,7 +223,7 @@ header{
   <div class="lobby-room-tools"><button onclick="abrirGerenciadorSalas()">➕ Criar / gerenciar salas</button></div>
   <div class="fixed-rooms" id="fixedRooms"><div class="room-empty">Carregando salas...</div></div>
 
-  <div id="lobbyErro" style="display:none;margin-top:14px;padding:12px 14px;border-radius:9px;background:#321116;border:1px solid #66252e;color:#ff9a9a;font-size:12px"></div>
+  <div id="lobbyErro" style="display:none;margin-top:14px;padding:12px 14px;border-radius:9px;background:var(--mj-inline-bg-321116-f6eef0,#321116);border:1px solid var(--mj-inline-border-66252e-dc9ea6,#66252e);color:var(--mj-inline-text-ff9a9a-8c1111,#ff9a9a);font-size:12px"></div>
 </section><section class="room" id="room">
 <div class="call-shell">
 
@@ -234,7 +236,7 @@ header{
     <div class="rooms-nav">
       <div class="rooms-nav-title v5-room-title"><span>Salas</span><button onclick="abrirGerenciadorSalas()" title="Gerenciar salas">＋</button></div>
       <div id="roomsNavDynamic"><div class="room-empty" style="padding:8px">Carregando...</div></div>
-      <div class="room-nav-item" onclick="abrirChat()"><span class="hash">#</span> chat-geral <span id="sideUnread" class="unread-badge"></span><span style="margin-left:auto;color:#7c6af7">abrir</span></div>
+      <div class="room-nav-item" onclick="abrirChat()"><span class="hash">#</span> chat-geral <span id="sideUnread" class="unread-badge"></span><span style="margin-left:auto;color:var(--mj-inline-text-7c6af7-22128e,#7c6af7)">abrir</span></div>
     </div>
 
     <div class="streams">
@@ -1047,7 +1049,7 @@ function renderMembrosDaSala(usuarios){
     return `<div class="member" data-uid="${esc(u.uid)}" data-remote="${eu?'0':'1'}">
       ${avatarHTML(u,avatarId)}
       <div>
-        <div class="member-name">${esc(u.nome||'Usuário')}${eu?' <span style="color:#7c6af7;font-size:10px">(você)</span>':''}</div>
+        <div class="member-name">${esc(u.nome||'Usuário')}${eu?' <span style="color:var(--mj-inline-text-7c6af7-22128e,#7c6af7);font-size:10px">(você)</span>':''}</div>
         <div class="member-state">${eu?'🎙️ Microfone ligado':statusUsuario(u.status)}</div>
       </div>
     </div>`;
@@ -2851,7 +2853,7 @@ function v5UpsertStreamPlaceholder(owner,name,quality){
     tile.dataset.owner=owner;
     tile.draggable=true;
     tile.innerHTML=`<div class="stream-thumb">
-      <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:#08080d;color:#8d8d9d;font-size:11px;text-align:center;padding:8px">
+      <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:var(--mj-inline-bg-08080d-fbfafc,#08080d);color:var(--mj-inline-text-8d8d9d-444153,#8d8d9d);font-size:11px;text-align:center;padding:8px">
         ▶ Clique para assistir
       </div>
       <div class="live">AO VIVO</div>
@@ -3110,7 +3112,7 @@ function v5RoleHTML(u,meta){if(u.uid===meta?.createdBy)return '<span class="memb
 renderMembrosDaSala=usuarios=>{
   detectarMudancasMembros(usuarios);membrosSalaAtual=usuarios||[];v5CurrentUsers=(usuarios||[]).filter(v5NowActive);const box=document.getElementById('roomMembers');if(!box)return;
   const meta=v5CurrentMeta();if(!v5CurrentUsers.length){box.innerHTML='<div class="member empty-member">Ninguém conectado ainda.</div>';return}
-  box.innerHTML=v5CurrentUsers.map(u=>{const eu=u.uid===auth.currentUser?.uid;const avId=eu?'myAvatar':'member-'+v5SafeId(u.uid);const chips=[`<span class="call-chip ${u.micMuted?'':'on'}">${u.micMuted?'🔇':'🎙️'}</span>`,u.deafened?'<span class="call-chip">🎧 off</span>':'',u.cameraActive?'<span class="call-chip on">📷</span>':'',u.screenActive?'<span class="call-chip live">🖥️ LIVE</span>':'',u.activityGame?`<span class="call-chip game">🎮 ${escaparHtml(u.activityGame)}</span>`:''].join('');return `<div class="member" id="member-${v5SafeId(u.uid)}" data-uid="${v5EscapeAttr(u.uid)}" data-remote="${eu?'0':'1'}"><div>${avatarHTML(u,avId)}</div><div style="min-width:0"><div class="member-name">${escaparHtml(u.nome||'Usuário')}${eu?' <span style="color:#7c6af7;font-size:9px">(você)</span>':''}${v5RoleHTML(u,meta)}</div><div class="member-state">${escaparHtml(u.status||'Online')}</div><div class="member-state-line">${chips}</div></div></div>`}).join('');
+  box.innerHTML=v5CurrentUsers.map(u=>{const eu=u.uid===auth.currentUser?.uid;const avId=eu?'myAvatar':'member-'+v5SafeId(u.uid);const chips=[`<span class="call-chip ${u.micMuted?'':'on'}">${u.micMuted?'🔇':'🎙️'}</span>`,u.deafened?'<span class="call-chip">🎧 off</span>':'',u.cameraActive?'<span class="call-chip on">📷</span>':'',u.screenActive?'<span class="call-chip live">🖥️ LIVE</span>':'',u.activityGame?`<span class="call-chip game">🎮 ${escaparHtml(u.activityGame)}</span>`:''].join('');return `<div class="member" id="member-${v5SafeId(u.uid)}" data-uid="${v5EscapeAttr(u.uid)}" data-remote="${eu?'0':'1'}"><div>${avatarHTML(u,avId)}</div><div style="min-width:0"><div class="member-name">${escaparHtml(u.nome||'Usuário')}${eu?' <span style="color:var(--mj-inline-text-7c6af7-22128e,#7c6af7);font-size:9px">(você)</span>':''}${v5RoleHTML(u,meta)}</div><div class="member-state">${escaparHtml(u.status||'Online')}</div><div class="member-state-line">${chips}</div></div></div>`}).join('');
   if(meta?.music?.playing){box.insertAdjacentHTML('beforeend',`<div class="member music-bot-member"><div class="avatar">🎵<span class="dot"></span></div><div><div class="member-name">Music Bot</div><div class="member-state">Tocando: ${escaparHtml(meta.music.title||'Música')}</div></div></div>`)}
   if(micStream){const my=document.getElementById('myAvatar');if(my)try{detectorVoz(micStream,my)}catch(_){}}
 };
