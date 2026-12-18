@@ -3,43 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Amigos — Meus Jogos</title>
-<link rel="stylesheet" href="amigos.css">
+<meta http-equiv="refresh" content="0; url=comunidade.html?tab=amigos">
+<title>Comunidade — Amigos</title>
 </head>
 <body>
-<header class="top">
-  <a class="logo" href="inicio.html" aria-label="Início">🎮 <span>Meus Jogos</span></a>
-  <nav aria-label="Navegação"><a href="todos.html">Jogos</a><a href="comunidade.html">Comunidade</a><a href="voz.html">Voz</a><a class="active" href="amigos.html" aria-current="page">Amigos</a></nav>
-  <a class="back" href="inicio.html">← Início</a>
-</header>
-<main class="wrap">
-  <div class="heading"><div><h1>Amigos</h1><p>Encontre jogadores e converse em particular.</p></div><a class="profile-link" href="perfil.html">Meu perfil</a></div>
-  <div id="feedback" class="feedback" role="status" aria-live="polite" hidden></div>
-  <div class="tabs" role="tablist" aria-label="Amizades">
-    <button class="tab selected" type="button" role="tab" aria-selected="true" data-tab="friends">Meus amigos <span id="friends-count">0</span></button>
-    <button class="tab" type="button" role="tab" aria-selected="false" data-tab="requests">Solicitações <span id="requests-count">0</span></button>
-    <button class="tab" type="button" role="tab" aria-selected="false" data-tab="find">Encontrar</button>
-    <button class="tab" type="button" role="tab" aria-selected="false" data-tab="blocked">Bloqueados</button>
-  </div>
-  <div class="workspace">
-    <section id="people-panel" class="panel people" aria-label="Lista de jogadores">
-      <div id="search-box" hidden>
-        <form id="search-form"><label for="search">Nome do jogador</label><div class="search-line"><input id="search" maxlength="80" placeholder="Digite o começo do nome" autocomplete="off" required><button class="primary" type="submit">Buscar</button></div></form>
-      </div>
-      <h2 id="section-title">Meus amigos</h2>
-      <div id="people-list" class="people-list"><p class="empty">Carregando amizades...</p></div>
-    </section>
-    <section id="chat-panel" class="panel chat" aria-label="Mensagens privadas">
-      <div id="chat-empty" class="chat-empty"><div class="chat-symbol">💬</div><h2>Mensagens privadas</h2><p>Escolha um amigo para começar a conversar.</p></div>
-      <div id="chat-open" class="chat-open" hidden>
-        <div class="chat-header"><button id="close-chat" class="icon-button" type="button" aria-label="Voltar à lista">←</button><div class="chat-person" id="chat-person"></div><button id="invite" type="button" class="icon-button" title="Convidar para voz">🎧</button></div>
-        <div id="messages" class="messages" role="log" aria-live="polite" aria-label="Mensagens"></div>
-        <form id="message-form" class="composer"><label class="sr-only" for="message-input">Mensagem</label><textarea id="message-input" maxlength="1000" rows="1" placeholder="Escreva uma mensagem..." required></textarea><button class="primary" type="submit" id="send">Enviar</button></form>
-      </div>
-    </section>
-  </div>
-  <dialog id="invite-dialog"><form method="dialog" class="dialog-body"><h2>Convidar para voz</h2><p>Escolha a sala. Salas privadas continuam exigindo o PIN.</p><label for="invite-room">Sala</label><select id="invite-room"><option value="">Lobby de voz</option></select><div id="invite-status" role="status"></div><div class="dialog-actions"><button value="cancel" type="submit">Cancelar</button><button class="primary" value="send" type="submit" id="confirm-invite">Enviar convite</button></div></form></dialog>
-</main>
-<script type="module" src="amigos.js"></script>
+<p>Redirecionando para <a href="comunidade.html?tab=amigos">Amigos na Comunidade</a>...</p>
 </body>
 </html>
